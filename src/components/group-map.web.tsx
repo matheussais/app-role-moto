@@ -8,6 +8,7 @@ type Props = {
   route?: { latitude: number; longitude: number }[];
   focusId?: string | null;
   onSelect?: (riderId: string) => void;
+  meetingPoint?: { latitude: number; longitude: number; name: string } | null;
 };
 
 /**
@@ -62,5 +63,11 @@ const styles = StyleSheet.create({
   },
   sel: { transform: [{ scale: 1.3 }] },
   pinText: { color: '#fff', fontWeight: '700', fontSize: 12 },
-  note: { position: 'absolute', bottom: 8, alignSelf: 'center', fontSize: 12, color: '#62666d' },
+  note: {
+    position: 'absolute',
+    bottom: 8,
+    alignSelf: 'center',
+    fontSize: 12,
+    color: '#62666d',
+  },
 });

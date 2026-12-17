@@ -1,9 +1,11 @@
-import { FlatList, StyleSheet } from 'react-native';
+import { router } from 'expo-router';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PostCard } from '@/components/post-card';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { Button } from '@/components/ui';
 import { BottomTabInset } from '@/constants/theme';
 import { SAMPLE_POSTS } from '@/lib/sample-data';
 
@@ -18,7 +20,12 @@ export default function FeedScreen() {
           data={posts}
           keyExtractor={(p) => p.id}
           contentContainerStyle={[styles.list, { paddingBottom: BottomTabInset + 16 }]}
-          ListHeaderComponent={<ThemedText type="subtitle">Feed</ThemedText>}
+          ListHeaderComponent={
+            <View style={{ gap: 10, marginBottom: 8 }}>
+              <ThemedText type="subtitle">Feed</ThemedText>
+              <Button label="Publicar um rolê" onPress={() => router.push('/publicar')} />
+            </View>
+          }
           renderItem={({ item }) => <PostCard post={item} />}
         />
       </SafeAreaView>

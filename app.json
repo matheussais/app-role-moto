@@ -51,7 +51,21 @@
           "photosPermission": "O Rolê de Moto acessa suas fotos e vídeos para você publicar os rolês."
         }
       ],
-      "expo-maps"
+      "expo-maps",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "O Rolê de Moto usa o microfone para o rádio do comboio: você segura o botão e fala com a galera do rolê.",
+          "enableBackgroundPlayback": true,
+          "recordAudioAndroid": true
+        }
+      ],
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "O Rolê de Moto usa os sensores de movimento para detectar uma possível queda e avisar seu contato de emergência."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

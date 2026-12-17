@@ -15,6 +15,8 @@ type Props = {
   route?: LatLng[];
   focusId?: string | null;
   onSelect?: (riderId: string) => void;
+  /** Parada combinada (posto, comida ou reagrupar), mostrada como pino próprio. */
+  meetingPoint?: (LatLng & { name: string }) | null;
 };
 
 /** Carrega a foto de cada piloto uma vez, para usar como ícone no mapa. */
@@ -43,12 +45,15 @@ function useRiderPhotos(riders: Rider[]) {
  * (ou um pino na cor da moto, sem foto). Apple Maps no iPhone, Google Maps no Android,
  * os dois com o ponto azul do GPS de quem está usando.
  */
-export function GroupMap({ riders, positions, route, focusId, onSelect }: Props) {
+export function GroupMap({ riders, positions, route, focusId, onSelect, meetingPoint }: Props) {
   const photos = useRiderPhotos(riders);
   const byId = new Map(riders.map((r) => [r.id, r]));
   const focus = positions.find((p) => p.userId === focusId) ?? positions[0] ?? route?.[0];
   const camera = focus
-    ? { coordinates: { latitude: focus.latitude, longitude: focus.longitude }, zoom: focusId ? 13 : 10 }
+    ? {
+        coordinates: { latitude: focus.latitude, longitude: focus.longitude },
+        zoom: focusId ? 13 : 10,
+      }
     : undefined;
 
   const pins = positions.map((p) => {
@@ -62,8 +67,20 @@ export function GroupMap({ riders, positions, route, focusId, onSelect }: Props)
       photo: photos[p.userId],
     };
   });
+  const stop = meetingPoint
+    ? [
+        {
+          id: 'parada',
+          coordinates: {
+            latitude: meetingPoint.latitude,
+            longitude: meetingPoint.longitude,
+          },
+          title: `Parada: ${meetingPoint.name}`,
+        },
+      ]
+    : [];
   const polylines = route?.length ? [{ coordinates: route, color: Accent, width: 6 }] : [];
-  const handleClick = (m: { id?: string }) => m.id && onSelect?.(m.id);
+  const handleClick = (m: { id?: string }) => m.id && m.id !== 'parada' && onSelect?.(m.id);
 
   if (Platform.OS === 'ios') {
     return (
@@ -72,10 +89,23 @@ export function GroupMap({ riders, positions, route, focusId, onSelect }: Props)
         cameraPosition={camera}
         polylines={polylines}
         properties={{ isMyLocationEnabled: true }}
-        markers={pins.filter((p) => !p.photo).map(({ photo: _p, color, ...m }) => ({ ...m, tintColor: color }))}
+        markers={[
+          ...pins.filter((p) => !p.photo).map(({ photo: _p, color, ...m }) => ({ ...m, tintColor: color })),
+          ...stop.map((m) => ({
+            ...m,
+            tintColor: '#111',
+            systemImage: 'fuelpump.fill',
+          })),
+        ]}
         annotations={pins
           .filter((p) => p.photo)
-          .map((p) => ({ id: p.id, coordinates: p.coordinates, title: p.title, icon: p.photo, backgroundColor: p.color }))}
+          .map((p) => ({
+            id: p.id,
+            coordinates: p.coordinates,
+            title: p.title,
+            icon: p.photo,
+            backgroundColor: p.color,
+          }))}
         onMarkerClick={handleClick}
       />
     );
@@ -86,7 +116,13 @@ export function GroupMap({ riders, positions, route, focusId, onSelect }: Props)
       cameraPosition={camera}
       polylines={polylines}
       properties={{ isMyLocationEnabled: true }}
-      markers={pins.map(({ photo, color: _c, ...m }) => ({ ...m, ...(photo ? { icon: photo } : {}) }))}
+      markers={[
+        ...pins.map(({ photo, color: _c, ...m }) => ({
+          ...m,
+          ...(photo ? { icon: photo } : {}),
+        })),
+        ...stop,
+      ]}
       onMarkerClick={handleClick}
     />
   );

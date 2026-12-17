@@ -16,13 +16,13 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Label>Grupo</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="map" md="map" />
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="explorar">
+        <NativeTabs.Trigger.Label>Explorar</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="safari" md="explore" />
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="feed">
         <NativeTabs.Trigger.Label>Feed</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="square.grid.2x2" md="grid_view" />
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="publicar">
-        <NativeTabs.Trigger.Label>Publicar</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="camera" md="photo_camera" />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="garagem">
         <NativeTabs.Trigger.Label>Garagem</NativeTabs.Trigger.Label>

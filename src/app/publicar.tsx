@@ -34,8 +34,7 @@ export default function PublishScreen() {
     if (!res.canceled) setMedia((m) => [...m, ...res.assets.map((a) => a.uri)].slice(0, 10));
   };
 
-  const toggleTag = (id: string) =>
-    setTagged((t) => (t.includes(id) ? t.filter((x) => x !== id) : [...t, id]));
+  const toggleTag = (id: string) => setTagged((t) => (t.includes(id) ? t.filter((x) => x !== id) : [...t, id]));
 
   const publish = () => {
     // TODO: subir as mídias no Storage e criar o post com as marcações.
@@ -55,12 +54,11 @@ export default function PublishScreen() {
 
   return (
     <ThemedView style={{ flex: 1 }}>
-      <SafeAreaView edges={['top']} style={{ flex: 1 }}>
+      <SafeAreaView edges={[]} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={[styles.body, { paddingBottom: BottomTabInset + 24 }]}>
-          <ThemedText type="subtitle">Publicar rolê</ThemedText>
           <ThemedText themeColor="textSecondary">
-            {formatKm(stats.distanceKm)} · {formatDuration(stats.movingMinutes)} · média {stats.avgSpeedKmh} km/h ·
-            máx. {stats.maxSpeedKmh} km/h
+            {formatKm(stats.distanceKm)} · {formatDuration(stats.movingMinutes)} · média {stats.avgSpeedKmh} km/h · máx.{' '}
+            {stats.maxSpeedKmh} km/h
           </ThemedText>
 
           <ThemedText type="smallBold">Fotos e vídeos</ThemedText>
@@ -121,7 +119,13 @@ export default function PublishScreen() {
 const styles = StyleSheet.create({
   body: { padding: 16, gap: 10 },
   thumb: { width: 96, height: 96, borderRadius: 12 },
-  add: { borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#999', alignItems: 'center', justifyContent: 'center' },
+  add: {
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: '#999',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   tag: {
     flexDirection: 'row',
@@ -134,8 +138,23 @@ const styles = StyleSheet.create({
     paddingLeft: 4,
     paddingRight: 12,
   },
-  input: { borderWidth: 1.5, borderRadius: 12, padding: 10, minHeight: 80, fontSize: 16 },
-  btn: { backgroundColor: Accent, borderRadius: 14, padding: 14, alignItems: 'center' },
-  btnAlt: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: '#ccc' },
+  input: {
+    borderWidth: 1.5,
+    borderRadius: 12,
+    padding: 10,
+    minHeight: 80,
+    fontSize: 16,
+  },
+  btn: {
+    backgroundColor: Accent,
+    borderRadius: 14,
+    padding: 14,
+    alignItems: 'center',
+  },
+  btnAlt: {
+    backgroundColor: 'transparent',
+    borderWidth: 1.5,
+    borderColor: '#ccc',
+  },
   btnText: { color: '#fff', fontWeight: '600' },
 });

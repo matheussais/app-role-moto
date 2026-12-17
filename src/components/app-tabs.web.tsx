@@ -16,11 +16,11 @@ export default function AppTabs() {
           <TabTrigger name="index" href="/" asChild>
             <TabButton>Grupo</TabButton>
           </TabTrigger>
+          <TabTrigger name="explorar" href="/explorar" asChild>
+            <TabButton>Explorar</TabButton>
+          </TabTrigger>
           <TabTrigger name="feed" href="/feed" asChild>
             <TabButton>Feed</TabButton>
-          </TabTrigger>
-          <TabTrigger name="publicar" href="/publicar" asChild>
-            <TabButton>Publicar</TabButton>
           </TabTrigger>
           <TabTrigger name="garagem" href="/garagem" asChild>
             <TabButton>Garagem</TabButton>
@@ -47,6 +47,16 @@ function TabButton({ children, isFocused, ...props }: TabButtonProps) {
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', justifyContent: 'space-around', paddingTop: 10, paddingBottom: 18 },
-  tab: { minHeight: 44, minWidth: 64, alignItems: 'center', justifyContent: 'center' },
+  bar: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    paddingTop: 10,
+    paddingBottom: 18,
+  },
+  tab: {
+    minHeight: 44,
+    minWidth: 64,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

@@ -4,13 +4,80 @@ import { SJC_TO_CAMPOS_DO_JORDAO } from './sample-route';
 import type { LivePosition, Post, Rider, RoutePoint } from './types';
 
 export const SAMPLE_RIDERS: Rider[] = [
-  { id: 'mt', name: 'Matheus', initials: 'MA', color: '#e3342b', bike: 'Honda CB 500X 2022' },
-  { id: 'ju', name: 'Juliana', initials: 'JU', color: '#2f7de1', bike: 'Yamaha MT-07 2021' },
-  { id: 'ra', name: 'Rafa', initials: 'RA', color: '#16a37b', bike: 'BMW G 310 GS 2023' },
-  { id: 'du', name: 'Dudu', initials: 'DU', color: '#8a4fd8', bike: 'Triumph Tiger 660 2024' },
-  { id: 'bi', name: 'Bia', initials: 'BI', color: '#e08a12', bike: 'Kawasaki Z400 2022' },
-  { id: 'ja', name: 'Japa', initials: 'JA', color: '#5b6470', bike: 'Honda XRE 300 2020' },
+  {
+    id: 'mt',
+    name: 'Matheus',
+    initials: 'MA',
+    color: '#2a9d3a',
+    bike: 'Kawasaki ZX-6R 2013',
+  },
+  {
+    id: 'ju',
+    name: 'Juliana',
+    initials: 'JU',
+    color: '#2f7de1',
+    bike: 'Yamaha MT-07 2021',
+  },
+  {
+    id: 'ra',
+    name: 'Rafa',
+    initials: 'RA',
+    color: '#16a37b',
+    bike: 'BMW G 310 GS 2023',
+  },
+  {
+    id: 'du',
+    name: 'Dudu',
+    initials: 'DU',
+    color: '#8a4fd8',
+    bike: 'Triumph Tiger 660 2024',
+  },
+  {
+    id: 'bi',
+    name: 'Bia',
+    initials: 'BI',
+    color: '#e08a12',
+    bike: 'Kawasaki Z400 2022',
+  },
+  {
+    id: 'ja',
+    name: 'Japa',
+    initials: 'JA',
+    color: '#5b6470',
+    bike: 'Honda XRE 300 2020',
+  },
+  {
+    id: 'le',
+    name: 'Léo',
+    initials: 'LE',
+    color: '#c2410c',
+    bike: 'Honda CB 650R 2023',
+  },
+  {
+    id: 'ca',
+    name: 'Carol',
+    initials: 'CA',
+    color: '#db2777',
+    bike: 'Royal Enfield Himalayan 2024',
+  },
+  {
+    id: 'gu',
+    name: 'Gui',
+    initials: 'GU',
+    color: '#0e7490',
+    bike: 'Yamaha Ténéré 700 2022',
+  },
+  {
+    id: 'fe',
+    name: 'Fê',
+    initials: 'FE',
+    color: '#65a30d',
+    bike: 'Suzuki V-Strom 650 2021',
+  },
 ];
+
+/** O grupo de exemplo do mapa ao vivo (os 4 últimos só aparecem nos eventos). */
+export const SAMPLE_GROUP_RIDERS = SAMPLE_RIDERS.slice(0, 6);
 
 export const ME = SAMPLE_RIDERS[0];
 
@@ -32,16 +99,29 @@ export const SAMPLE_PLANNED = {
   to: 'Campos do Jordão',
   distanceKm: 83,
   durationMin: 90,
-  points: SJC_TO_CAMPOS_DO_JORDAO.map(([latitude, longitude]) => ({ latitude, longitude })),
+  points: SJC_TO_CAMPOS_DO_JORDAO.map(([latitude, longitude]) => ({
+    latitude,
+    longitude,
+  })),
 };
 
 /** Posições ao vivo de exemplo: o grupo junto e o Japa para trás. */
-export function sampleLivePositions(progress: number): LivePosition[] {
-  const route = sampleRoute();
+export function sampleLivePositions(
+  progress: number,
+  routePoints?: { latitude: number; longitude: number }[],
+): LivePosition[] {
+  const route = routePoints?.length ? routePoints.map((p) => ({ ...p, speed: 16 })) : sampleRoute();
   const at = (f: number) => route[Math.max(0, Math.min(route.length - 1, Math.floor(f * route.length)))];
-  const offsets: Record<string, number> = { mt: 0, ju: 0.02, ra: 0.035, du: -0.015, bi: 0.05, ja: -0.18 };
-  return SAMPLE_RIDERS.map((r) => {
-    const p = at(progress + offsets[r.id]);
+  const offsets: Record<string, number> = {
+    mt: 0,
+    ju: 0.02,
+    ra: 0.035,
+    du: -0.015,
+    bi: 0.05,
+    ja: -0.18,
+  };
+  return SAMPLE_RIDERS.map((r, i) => {
+    const p = at(progress + (offsets[r.id] ?? 0.008 * (i - 7)));
     return {
       userId: r.id,
       latitude: p.latitude,
@@ -68,11 +148,22 @@ export const SAMPLE_POSTS: Post[] = [
   },
   {
     id: 'p2',
-    author: { id: 'ca', name: 'Carla Moto Trips', initials: 'CA', color: '#c2417a', bike: 'Ducati Multistrada V2' },
+    author: {
+      id: 'ca',
+      name: 'Carla Moto Trips',
+      initials: 'CA',
+      color: '#c2417a',
+      bike: 'Ducati Multistrada V2',
+    },
     title: 'Serra do Rio do Rastro',
     caption: 'Curva atrás de curva.',
     createdAt: new Date(Date.now() - 2 * 86_400_000).toISOString(),
-    stats: { distanceKm: 210, movingMinutes: 280, avgSpeedKmh: 44, maxSpeedKmh: 96 },
+    stats: {
+      distanceKm: 210,
+      movingMinutes: 280,
+      avgSpeedKmh: 44,
+      maxSpeedKmh: 96,
+    },
     route,
     mediaUris: [],
     tagged: [],

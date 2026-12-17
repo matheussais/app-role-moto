@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { getRidePlan } from '@/lib/ride-plan';
 import { sampleLivePositions } from '@/lib/sample-data';
 import { supabase } from '@/lib/supabase';
 import type { LivePosition } from '@/lib/types';
@@ -13,6 +14,9 @@ type Row = {
 };
 
 const DEMO_START = 0.2;
+
+const demoPositions = (progress: number, ids: string[]) =>
+  sampleLivePositions(progress, getRidePlan().points).filter((p) => ids.includes(p.userId));
 
 const toPosition = (r: Row): LivePosition => ({
   userId: r.user_id,
@@ -29,23 +33,23 @@ const toPosition = (r: Row): LivePosition => ({
  */
 export function useGroupPositions(groupId: string, memberIds: string[]) {
   const [positions, setPositions] = useState<LivePosition[]>(() =>
-    supabase ? [] : sampleLivePositions(DEMO_START),
+    supabase ? [] : demoPositions(DEMO_START, memberIds),
   );
   const membersKey = memberIds.join(',');
 
   useEffect(() => {
+    const ids = membersKey.split(',').filter(Boolean);
     if (!supabase) {
-      // Modo demonstração: o grupo sobe para Campos do Jordão.
+      // Modo demonstração: o grupo segue a rota planejada.
       let progress = DEMO_START;
       const id = setInterval(() => {
         progress = Math.min(0.95, progress + 0.004);
-        setPositions(sampleLivePositions(progress));
+        setPositions(demoPositions(progress, ids));
       }, 1_000);
       return () => clearInterval(id);
     }
 
     const client = supabase;
-    const ids = membersKey.split(',').filter(Boolean);
     let alive = true;
 
     client
@@ -58,15 +62,11 @@ export function useGroupPositions(groupId: string, memberIds: string[]) {
 
     const channel = client
       .channel(`group-${groupId}`)
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'live_positions' },
-        (payload) => {
-          const row = payload.new as Row;
-          if (!row?.user_id || !ids.includes(row.user_id)) return;
-          setPositions((prev) => [...prev.filter((p) => p.userId !== row.user_id), toPosition(row)]);
-        },
-      )
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'live_positions' }, (payload) => {
+        const row = payload.new as Row;
+        if (!row?.user_id || !ids.includes(row.user_id)) return;
+        setPositions((prev) => [...prev.filter((p) => p.userId !== row.user_id), toPosition(row)]);
+      })
       .subscribe();
 
     return () => {
