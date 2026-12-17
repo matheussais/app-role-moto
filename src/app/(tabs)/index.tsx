@@ -1,13 +1,23 @@
-import { Link, router } from 'expo-router';
+import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Animated, {
+  FadeInDown,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
 import { GroupMap } from '@/components/group-map';
+import { Icon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Accent, BottomTabInset } from '@/constants/theme';
+import { Brand } from '@/constants/brand';
+import { Accent, BottomTabInset, Font } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { useGroupPositions } from '@/hooks/use-group-positions';
 import { useRouteInfo } from '@/hooks/use-route-info';
 import { rainWarning } from '@/lib/along-route';
@@ -20,6 +30,7 @@ import { distanceKm, formatDuration, formatKm, ridersFarBehind } from '@/lib/sta
 const BEHIND_LIMIT_KM = 2;
 
 export default function GroupLiveScreen() {
+  const theme = useTheme();
   // TODO: com Supabase, carregar o rolê ativo do grupo (tabela rides) e os membros.
   const plan = useRidePlan();
   const riders = planRiders(plan);
@@ -50,25 +61,35 @@ export default function GroupLiveScreen() {
   return (
     <ThemedView style={{ flex: 1 }}>
       <SafeAreaView edges={['top']} style={styles.header}>
-        <ThemedText type="subtitle">{plan.title}</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          {plan.eventId ? 'Grupo do evento' : (plan.groupName ?? 'Bonde da Serra')} · {riders.length} pilotos · ao vivo
-        </ThemedText>
-        <ThemedText type="smallBold">
-          {plan.from} → {plan.to} · {formatKm(plan.distanceKm)} · {formatDuration(plan.durationMin)}
-        </ThemedText>
-        <View style={{ flexDirection: 'row', gap: 16 }}>
-          <Link href="/grupos" style={styles.groupsLink}>
-            <ThemedText type="smallBold" style={{ color: Accent }}>
-              Meus grupos
+        <View style={styles.liveRow}>
+          <LiveDot />
+          <ThemedText type="small" style={styles.liveText}>
+            AO VIVO · {riders.length} PILOTOS
+          </ThemedText>
+          <View style={{ flex: 1 }} />
+          <Pressable onPress={() => router.push('/grupos')} accessibilityRole="button" style={styles.chip}>
+            <Icon name="account-group-outline" size={16} color={theme.text} />
+            <ThemedText type="small" style={{ fontWeight: '700' }}>
+              Grupos
             </ThemedText>
-          </Link>
-          <Link href="/explorar/novo-role" style={styles.groupsLink}>
-            <ThemedText type="smallBold" style={{ color: Accent }}>
-              Planejar rolê
+          </Pressable>
+          <Pressable
+            onPress={() => router.push('/explorar/novo-role')}
+            accessibilityRole="button"
+            style={[styles.chip, { backgroundColor: Accent }]}>
+            <Icon name="map-marker-path" size={16} color="#fff" />
+            <ThemedText type="small" style={{ fontWeight: '700', color: '#fff' }}>
+              Planejar
             </ThemedText>
-          </Link>
+          </Pressable>
         </View>
+        <ThemedText type="subtitle" numberOfLines={2}>
+          {plan.title}
+        </ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">
+          {plan.eventId ? 'Grupo do evento' : (plan.groupName ?? 'Bonde da Serra')} · {plan.from} → {plan.to} ·{' '}
+          {formatKm(plan.distanceKm)} · {formatDuration(plan.durationMin)}
+        </ThemedText>
       </SafeAreaView>
 
       <View style={{ flex: 1 }}>
@@ -85,36 +106,55 @@ export default function GroupLiveScreen() {
           if (!r) return null;
           const km = me ? distanceKm(me, p) : null;
           return (
-            <Pressable
-              key={p.userId}
-              style={styles.alert}
-              onPress={() => setFocusId(p.userId)}
-              accessibilityRole="button">
-              <ThemedText style={styles.alertText}>
-                {r.name} ficou {km != null ? formatKm(km) : 'longe'} para trás. Toque para ver no mapa.
-              </ThemedText>
-            </Pressable>
+            <Animated.View key={p.userId} entering={FadeInDown} style={styles.alertWrap}>
+              <Pressable style={styles.alert} onPress={() => setFocusId(p.userId)} accessibilityRole="button">
+                <Icon name="alert-circle" size={22} color="#fff" />
+                <View style={{ flex: 1 }}>
+                  <ThemedText style={styles.alertText}>
+                    {r.name} ficou {km != null ? formatKm(km) : 'longe'} para trás
+                  </ThemedText>
+                  <ThemedText type="small" style={{ color: 'rgba(255,255,255,0.85)' }}>
+                    Toque para ver no mapa
+                  </ThemedText>
+                </View>
+              </Pressable>
+            </Animated.View>
           );
         })}
       </View>
 
       <ThemedView type="backgroundElement" style={[styles.sheet, { paddingBottom: BottomTabInset + 12 }]}>
+        <View style={[styles.handle, { backgroundColor: theme.backgroundSelected }]} />
         <View style={styles.actions}>
           <Pressable onPress={() => router.push('/role/na-rota')} style={styles.onRoute} accessibilityRole="button">
-            <ThemedText type="smallBold" numberOfLines={2}>
-              {rainText ?? 'Sem chuva prevista na rota'}
-            </ThemedText>
-            <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
-              {plan.meetingPoint ? `Parada: ${plan.meetingPoint.name} · ` : ''}
-              {radars} radares · {stations} postos · ver no caminho
-            </ThemedText>
+            <View
+              style={[
+                styles.weather,
+                { backgroundColor: rainText ? 'rgba(47,125,225,0.12)' : 'rgba(24,169,87,0.12)' },
+              ]}>
+              <Icon
+                name={rainText ? 'weather-pouring' : 'weather-sunny'}
+                size={22}
+                color={rainText ? Brand.info : Brand.success}
+              />
+            </View>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <ThemedText type="smallBold" numberOfLines={2}>
+                {rainText ?? 'Sem chuva prevista na rota'}
+              </ThemedText>
+              <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
+                {plan.meetingPoint ? `Parada: ${plan.meetingPoint.name} · ` : ''}
+                {radars} radares · {stations} postos
+              </ThemedText>
+            </View>
           </Pressable>
           <Pressable
             onPress={() => router.push('/pilotagem')}
-            style={styles.rideBtn}
+            style={({ pressed }) => [styles.rideBtn, pressed && { transform: [{ scale: 0.97 }] }]}
             accessibilityRole="button"
             accessibilityLabel="Abrir modo pilotagem">
-            <ThemedText type="smallBold" style={{ color: '#fff' }}>
+            <Icon name="speedometer" size={22} color="#fff" />
+            <ThemedText type="smallBold" style={{ color: '#fff', fontSize: 16 }}>
               Pilotar
             </ThemedText>
           </Pressable>
@@ -123,18 +163,21 @@ export default function GroupLiveScreen() {
           {riders.map((r) => {
             const p = positions.find((x) => x.userId === r.id);
             const selected = focusId === r.id;
+            const stopped = p?.speedKmh === 0;
             return (
               <Pressable
                 key={r.id}
                 onPress={() => setFocusId(r.id)}
-                style={[styles.rider, selected && { borderColor: Accent }]}
+                style={[styles.rider, { backgroundColor: theme.background }, selected && { borderColor: Accent }]}
                 accessibilityRole="button"
                 accessibilityState={{ selected }}>
-                <Avatar rider={r} size={28} />
+                <Avatar rider={r} size={34} />
                 <View>
-                  <ThemedText type="smallBold">{r.name}</ThemedText>
-                  <ThemedText type="small" themeColor="textSecondary">
-                    {p?.speedKmh != null ? `${p.speedKmh} km/h` : 'sem sinal'}
+                  <ThemedText type="smallBold">{r.id === ME.id ? 'Você' : r.name}</ThemedText>
+                  <ThemedText
+                    type="small"
+                    style={{ color: stopped ? Brand.danger : theme.textSecondary, fontSize: 13 }}>
+                    {p?.speedKmh != null ? (stopped ? 'parado' : `${p.speedKmh} km/h`) : 'sem sinal'}
                   </ThemedText>
                 </View>
               </Pressable>
@@ -146,27 +189,60 @@ export default function GroupLiveScreen() {
   );
 }
 
+/** Bolinha pulsando de "ao vivo". */
+function LiveDot() {
+  const v = useSharedValue(1);
+  useEffect(() => {
+    v.value = withRepeat(withTiming(0.25, { duration: 900 }), -1, true);
+  }, [v]);
+  const style = useAnimatedStyle(() => ({ opacity: v.value }));
+  return <Animated.View style={[styles.liveDot, style]} />;
+}
+
 const styles = StyleSheet.create({
-  header: { paddingHorizontal: 16, paddingBottom: 8 },
-  groupsLink: { paddingVertical: 8 },
-  alert: {
-    position: 'absolute',
-    top: 12,
-    left: 12,
-    right: 12,
-    backgroundColor: Accent,
-    borderRadius: 14,
-    padding: 12,
+  header: { paddingHorizontal: 16, paddingBottom: 10, gap: 2 },
+  liveRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 6, paddingBottom: 4 },
+  liveDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: Brand.danger },
+  liveText: { fontWeight: '700', letterSpacing: 1, fontSize: 12, color: Brand.danger },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    minHeight: 34,
+    backgroundColor: 'rgba(127,127,127,0.12)',
   },
-  alertText: { color: '#fff', fontWeight: '600' },
-  sheet: { paddingTop: 12, paddingHorizontal: 12, gap: 10 },
-  actions: { flexDirection: 'row', gap: 8, alignItems: 'stretch' },
-  onRoute: { flex: 1, minWidth: 0, justifyContent: 'center' },
+  alertWrap: { position: 'absolute', top: 12, left: 12, right: 12 },
+  alert: {
+    backgroundColor: Brand.danger,
+    borderRadius: 18,
+    padding: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    boxShadow: '0px 8px 24px rgba(229,55,43,0.35)',
+  },
+  alertText: { color: '#fff', fontFamily: Font.bold, fontSize: 16 },
+  sheet: {
+    paddingTop: 8,
+    paddingHorizontal: 12,
+    gap: 12,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    marginTop: -20,
+  },
+  handle: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3 },
+  actions: { flexDirection: 'row', gap: 10, alignItems: 'center' },
+  onRoute: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  weather: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   rideBtn: {
-    backgroundColor: '#111',
-    borderRadius: 14,
-    paddingHorizontal: 18,
-    minHeight: 48,
+    backgroundColor: Brand.ink,
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    minHeight: 52,
+    flexDirection: 'row',
+    gap: 6,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -174,10 +250,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: 'transparent',
-    borderRadius: 14,
+    borderRadius: 16,
     paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingVertical: 7,
   },
 });

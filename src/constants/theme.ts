@@ -7,20 +7,22 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
+import { Brand } from './brand';
+
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    text: '#15171C',
+    background: '#F4F3EF',
+    backgroundElement: '#FFFFFF',
+    backgroundSelected: '#E4E2DC',
+    textSecondary: '#6A6D75',
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    text: '#F5F5F3',
+    background: '#0D0E11',
+    backgroundElement: '#1A1C21',
+    backgroundSelected: '#2C2F36',
+    textSecondary: '#A3A7AF',
   },
 } as const;
 
@@ -64,5 +66,21 @@ export const Spacing = {
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
 
-/** Vermelho do app: botões, alertas e o trajeto no mapa. */
-export const Accent = '#e3342b';
+/** Cor principal do app: botões, destaques e o trajeto no mapa (vem da marca). */
+export const Accent = Brand.primary;
+
+/** Famílias de fonte carregadas no _layout raiz (Barlow, inspirada nas placas de estrada). */
+export const Font = {
+  regular: 'Barlow_500Medium',
+  semibold: 'Barlow_600SemiBold',
+  bold: 'Barlow_700Bold',
+  display: 'BarlowCondensed_700Bold',
+  displayHeavy: 'BarlowCondensed_800ExtraBold',
+} as const;
+
+/** Sombra leve dos cartões (funciona no iOS, Android e web). */
+export const CardShadow = {
+  boxShadow: '0px 1px 2px rgba(20, 22, 26, 0.06), 0px 4px 14px rgba(20, 22, 26, 0.06)',
+} as const;
+
+export const Radius = { sm: 10, md: 14, lg: 20, xl: 28, pill: 999 } as const;

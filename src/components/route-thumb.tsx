@@ -12,7 +12,7 @@ type Props = {
 };
 
 /** Miniatura do traçado de uma rota, sem mapa por baixo. */
-export function RouteThumb({ points, width, height, color = Accent, background = '#dfe5dc' }: Props) {
+export function RouteThumb({ points, width, height, color = Accent, background = '#E6E4DB' }: Props) {
   if (points.length < 2) return null;
   const lats = points.map((p) => p[0]);
   const lons = points.map((p) => p[1]);
@@ -31,7 +31,7 @@ export function RouteThumb({ points, width, height, color = Accent, background =
   const [ex, ey] = xy(points[points.length - 1]);
 
   return (
-    <Svg width={width} height={height} style={{ backgroundColor: background, borderRadius: 12 }}>
+    <Svg width={width} height={height} style={{ backgroundColor: background, borderRadius: 14 }}>
       <Polyline points={pts} fill="none" stroke="#fff" strokeWidth={7} strokeLinejoin="round" strokeLinecap="round" />
       <Polyline
         points={pts}

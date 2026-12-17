@@ -216,6 +216,13 @@ export function kmToStart(e: RideEvent, from: LatLng = MY_LOCATION) {
   return e.points.length ? kmBetween(from, e.points[0]) : Infinity;
 }
 
+/** "a 20 km de você" ou "pertinho de você". */
+export function distanceLabel(e: RideEvent) {
+  const d = kmToStart(e);
+  if (!Number.isFinite(d)) return '';
+  return d < 3 ? 'pertinho de você' : `a ${Math.round(d)} km de você`;
+}
+
 /** Rolês abertos que saem perto de você, mesmo de quem você não conhece. */
 export function openEventsNearby(list: RideEvent[], radiusKm = 60, now = Date.now()) {
   return list

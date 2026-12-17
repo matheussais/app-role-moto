@@ -7,7 +7,7 @@ import { RouteThumb } from '@/components/route-thumb';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Accent } from '@/constants/theme';
-import { going, kmToStart, openEventsNearby, useEvents } from '@/lib/events';
+import { going, distanceLabel, openEventsNearby, useEvents } from '@/lib/events';
 import { SAMPLE_RIDERS } from '@/lib/sample-data';
 import { formatKm } from '@/lib/stats';
 
@@ -54,7 +54,7 @@ export function OpenRidesNearby() {
                 <View style={styles.hostRow}>
                   {host && <Avatar rider={host} size={22} />}
                   <ThemedText type="small" themeColor="textSecondary" numberOfLines={1} style={{ flex: 1 }}>
-                    {e.organizerName} · {e.city} · a {formatKm(kmToStart(e))}
+                    {e.organizerName} · {e.city} · {distanceLabel(e)}
                   </ThemedText>
                 </View>
                 <ThemedText type="small">

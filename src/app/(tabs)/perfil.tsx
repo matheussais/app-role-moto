@@ -1,13 +1,15 @@
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Button, ErrorText, Field } from '@/components/ui';
-import { Accent, BottomTabInset } from '@/constants/theme';
+import { Button, ErrorText, Field, MenuRow, SectionHeader } from '@/components/ui';
+import { Brand } from '@/constants/brand';
+import { Accent, BottomTabInset, Font } from '@/constants/theme';
+import { computeAchievements, SAMPLE_RIDE_HISTORY } from '@/lib/achievements';
 import { useAuth } from '@/lib/auth';
 import { getEmergencyContact, setEmergencyContact } from '@/lib/emergency';
 import { isSharingLocation, startSharingLocation, stopSharingLocation } from '@/lib/location-task';
@@ -63,26 +65,59 @@ export default function ProfileScreen() {
     <ThemedView style={{ flex: 1 }}>
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={[styles.body, { paddingBottom: BottomTabInset + 24 }]}>
-          <View style={styles.row}>
-            <Avatar rider={ME} size={56} />
-            <View>
-              <ThemedText type="subtitle">{ME.name}</ThemedText>
-              <ThemedText themeColor="textSecondary">{ME.bike}</ThemedText>
+          <View style={styles.hero}>
+            <View style={styles.heroRow}>
+              <View style={styles.avatarRing}>
+                <Avatar rider={ME} size={68} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.heroName}>{ME.name}</Text>
+                <Text style={styles.heroSub}>{ME.bike} · São José dos Campos</Text>
+              </View>
+            </View>
+            <View style={styles.heroStats}>
+              {(
+                [
+                  [String(SAMPLE_RIDE_HISTORY.length), 'rolês'],
+                  [SAMPLE_RIDE_HISTORY.reduce((s, r) => s + r.distanceKm, 0).toLocaleString('pt-BR'), 'km rodados'],
+                  [String(computeAchievements(SAMPLE_RIDE_HISTORY).filter((a) => a.unlocked).length), 'conquistas'],
+                ] as const
+              ).map(([v, l]) => (
+                <View key={l} style={{ flex: 1 }}>
+                  <Text style={styles.heroNumber}>{v}</Text>
+                  <Text style={styles.heroLabel}>{l}</Text>
+                </View>
+              ))}
             </View>
           </View>
 
-          <View style={styles.links}>
-            <Link href="/conquistas" style={styles.link}>
-              <ThemedText type="smallBold" style={{ color: Accent }}>
-                Conquistas
-              </ThemedText>
-            </Link>
-            <Link href="/estatisticas" style={styles.link}>
-              <ThemedText type="smallBold" style={{ color: Accent }}>
-                Estatísticas da moto
-              </ThemedText>
-            </Link>
-          </View>
+          <ThemedView type="backgroundElement" style={styles.menu}>
+            <MenuRow
+              icon="trophy-outline"
+              label="Conquistas"
+              hint="Seus marcos, sem ranking"
+              onPress={() => router.push('/conquistas')}
+            />
+            <MenuRow
+              icon="chart-bar"
+              label="Estatísticas da moto"
+              hint="Km por mês, consumo e gastos"
+              onPress={() => router.push('/estatisticas')}
+            />
+            <MenuRow
+              icon="account-group-outline"
+              label="Meus grupos"
+              hint="Criar grupo e convidar a galera"
+              onPress={() => router.push('/grupos')}
+            />
+            <MenuRow
+              icon="shield-account-outline"
+              label="Moto clubes"
+              onPress={() => router.push('/explorar/clubes')}
+            />
+          </ThemedView>
+
+          <SectionHeader title="Privacidade e pilotagem" />
 
           <ThemedView type="backgroundElement" style={styles.card}>
             <View style={styles.row}>
@@ -109,6 +144,7 @@ export default function ProfileScreen() {
             </View>
           </ThemedView>
 
+          <SectionHeader title="Segurança" />
           <ThemedView type="backgroundElement" style={styles.card}>
             <View style={styles.row}>
               <View style={{ flex: 1 }}>
@@ -176,6 +212,15 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   body: { padding: 16, gap: 14 },
+  hero: { backgroundColor: Brand.ink, borderRadius: 24, padding: 18, gap: 18 },
+  heroRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  avatarRing: { borderRadius: 40, borderWidth: 3, borderColor: Brand.primary, padding: 3 },
+  heroName: { color: '#fff', fontFamily: Font.displayHeavy, fontSize: 32, lineHeight: 34 },
+  heroSub: { color: 'rgba(255,255,255,0.65)', fontFamily: Font.regular, fontSize: 14 },
+  heroStats: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.1)', paddingTop: 14 },
+  heroNumber: { color: '#fff', fontFamily: Font.display, fontSize: 26, lineHeight: 28 },
+  heroLabel: { color: 'rgba(255,255,255,0.55)', fontFamily: Font.semibold, fontSize: 12 },
+  menu: { borderRadius: 20, paddingHorizontal: 14, paddingVertical: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   card: { borderRadius: 18, padding: 14, gap: 10 },
   links: { flexDirection: 'row', gap: 16, flexWrap: 'wrap' },

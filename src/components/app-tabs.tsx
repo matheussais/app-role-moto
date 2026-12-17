@@ -14,7 +14,7 @@ export default function AppTabs() {
       labelStyle={{ selected: { color: Accent } }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Grupo</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="map" md="map" />
+        <NativeTabs.Trigger.Icon sf="map.fill" md="map" />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="explorar">
         <NativeTabs.Trigger.Label>Explorar</NativeTabs.Trigger.Label>
@@ -22,15 +22,15 @@ export default function AppTabs() {
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="feed">
         <NativeTabs.Trigger.Label>Feed</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="square.grid.2x2" md="grid_view" />
+        <NativeTabs.Trigger.Icon sf="figure.outdoor.cycle" md="two_wheeler" />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="garagem">
         <NativeTabs.Trigger.Label>Garagem</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="wrench.and.screwdriver" md="build" />
+        <NativeTabs.Trigger.Icon sf="wrench.and.screwdriver.fill" md="garage" />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="perfil">
         <NativeTabs.Trigger.Label>Perfil</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="person" md="person" />
+        <NativeTabs.Trigger.Icon sf="person.crop.circle" md="account_circle" />
       </NativeTabs.Trigger>
     </NativeTabs>
   );

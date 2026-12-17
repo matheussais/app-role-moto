@@ -6,7 +6,7 @@ import { RouteThumb } from '@/components/route-thumb';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Accent } from '@/constants/theme';
-import { countBy, going, kmToStart, type RideEvent } from '@/lib/events';
+import { countBy, going, distanceLabel, type RideEvent } from '@/lib/events';
 import { SAMPLE_RIDERS } from '@/lib/sample-data';
 import { formatDuration, formatKm } from '@/lib/stats';
 
@@ -48,7 +48,7 @@ export function EventCard({ event }: { event: RideEvent }) {
                 </ThemedText>
               </View>
               <ThemedText type="small" themeColor="textSecondary" numberOfLines={1} style={{ flex: 1 }}>
-                {event.city} · a {formatKm(kmToStart(event))} de você
+                {event.city} · {distanceLabel(event)}
               </ThemedText>
             </View>
           )}
@@ -73,7 +73,7 @@ export function EventCard({ event }: { event: RideEvent }) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 16, padding: 10, flexDirection: 'row', gap: 12 },
+  card: { borderRadius: 20, padding: 10, flexDirection: 'row', gap: 12 },
   faces: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
   openRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   openBadge: { backgroundColor: '#16a37b', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1 },

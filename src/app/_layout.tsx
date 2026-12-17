@@ -1,9 +1,16 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, router } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { Barlow_500Medium } from '@expo-google-fonts/barlow/500Medium';
+import { Barlow_600SemiBold } from '@expo-google-fonts/barlow/600SemiBold';
+import { Barlow_700Bold } from '@expo-google-fonts/barlow/700Bold';
+import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed/700Bold';
+import { BarlowCondensed_800ExtraBold } from '@expo-google-fonts/barlow-condensed/800ExtraBold';
+import { useFonts } from 'expo-font';
 import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
+import { Accent, Colors, Font } from '@/constants/theme';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { useCrashDetection } from '@/hooks/use-crash-detection';
 import { takePendingInvite } from '@/lib/groups';
@@ -13,10 +20,36 @@ import '@/lib/location-task';
 
 SplashScreen.preventAutoHideAsync();
 
+// Tema de navegação com as cores do app (cabeçalhos, fundo das telas).
+const navTheme = (dark: boolean) => {
+  const base = dark ? DarkTheme : DefaultTheme;
+  const c = Colors[dark ? 'dark' : 'light'];
+  return {
+    ...base,
+    colors: {
+      ...base.colors,
+      primary: Accent,
+      background: c.background,
+      card: c.background,
+      text: c.text,
+      border: c.backgroundSelected,
+    },
+  };
+};
+
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  const [fontsLoaded] = useFonts({
+    Barlow_500Medium,
+    Barlow_600SemiBold,
+    Barlow_700Bold,
+    BarlowCondensed_700Bold,
+    BarlowCondensed_800ExtraBold,
+  });
+  // Mantém a tela de abertura até as fontes carregarem (evita "pular" a fonte).
+  if (!fontsLoaded) return null;
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={navTheme(colorScheme === 'dark')}>
       <AuthProvider>
         <AnimatedSplashOverlay />
         <RootStack />
@@ -41,7 +74,13 @@ function RootStack() {
   if (loading) return null;
 
   return (
-    <Stack screenOptions={{ headerBackTitle: 'Voltar' }}>
+    <Stack
+      screenOptions={{
+        headerBackTitle: 'Voltar',
+        headerShadowVisible: false,
+        headerTitleStyle: { fontFamily: Font.display, fontSize: 21 },
+        headerBackTitleStyle: { fontFamily: Font.semibold },
+      }}>
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="grupos/index" options={{ title: 'Meus grupos' }} />

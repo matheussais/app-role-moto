@@ -1,12 +1,16 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Icon, type IconName } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Button, ErrorText, Field } from '@/components/ui';
-import { Accent, BottomTabInset } from '@/constants/theme';
+import { Button, EmptyState, SectionHeader, Tag } from '@/components/ui';
+import { Brand } from '@/constants/brand';
+import { BottomTabInset, Font } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { fipeQuote, parseFipePrice } from '@/lib/fipe';
 import { loadGarage, saveBike, type Bike, type Garage } from '@/lib/garage';
 import {
@@ -17,13 +21,25 @@ import {
   sortByUrgency,
   totalSpent,
   type DueStatus,
+  type ServiceType,
 } from '@/lib/maintenance';
 
 const LEVEL_COLOR: Record<DueStatus['level'], string> = {
-  vencido: Accent,
-  'em-breve': '#e08a12',
+  vencido: Brand.danger,
+  'em-breve': Brand.warning,
   'sem-registro': '#8b9098',
-  ok: '#16a37b',
+  ok: Brand.success,
+};
+
+const SERVICE_ICON: Record<ServiceType, IconName> = {
+  oleo: 'oil',
+  'filtro-oleo': 'filter-outline',
+  relacao: 'cog',
+  'pneu-dianteiro': 'tire',
+  'pneu-traseiro': 'tire',
+  freio: 'car-brake-alert',
+  revisao: 'wrench',
+  outro: 'tools',
 };
 const LEVEL_LABEL: Record<DueStatus['level'], string> = {
   vencido: 'Vencido',
@@ -33,6 +49,7 @@ const LEVEL_LABEL: Record<DueStatus['level'], string> = {
 };
 
 export default function GarageScreen() {
+  const theme = useTheme();
   const [garage, setGarage] = useState<Garage | null>(null);
   const [kmText, setKmText] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -53,10 +70,13 @@ export default function GarageScreen() {
       <ThemedView style={{ flex: 1 }}>
         <SafeAreaView edges={['top']} style={styles.body}>
           <ThemedText type="subtitle">Garagem</ThemedText>
-          <ThemedText themeColor="textSecondary">
-            Cadastre sua moto para acompanhar troca de óleo, revisões e o valor na tabela FIPE.
-          </ThemedText>
-          <Button label="Cadastrar minha moto" onPress={() => router.push('/garagem/moto-nova')} />
+          <EmptyState
+            icon="motorbike"
+            title="Sua moto mora aqui"
+            text="Cadastre sua moto para acompanhar troca de óleo, revisões, gastos e o valor na tabela FIPE."
+            action="Cadastrar minha moto"
+            onAction={() => router.push('/garagem/moto-nova')}
+          />
         </SafeAreaView>
       </ThemedView>
     );
@@ -94,109 +114,191 @@ export default function GarageScreen() {
     }
   };
 
+  const urgent = statuses.filter((x) => x.level === 'vencido' || x.level === 'em-breve').length;
+
   return (
     <ThemedView style={{ flex: 1 }}>
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={[styles.body, { paddingBottom: BottomTabInset + 24 }]}>
           <ThemedText type="subtitle">Garagem</ThemedText>
 
-          <ThemedView type="backgroundElement" style={[styles.card, { borderLeftColor: bike.color, borderLeftWidth: 6 }]}>
-            <ThemedText style={styles.bikeName}>
-              {bike.brand} {bike.model}
-            </ThemedText>
-            <ThemedText themeColor="textSecondary">
-              {bike.year}
-              {bike.nickname ? ` · "${bike.nickname}"` : ''}
-            </ThemedText>
-            <View style={styles.row}>
+          <Animated.View entering={FadeInDown.duration(400)} style={styles.hero}>
+            <View style={[styles.stripe, { backgroundColor: bike.color }]} />
+            <View style={styles.heroTop}>
               <View style={{ flex: 1 }}>
-                <ThemedText type="small" themeColor="textSecondary">
-                  Hodômetro
-                </ThemedText>
-                <ThemedText style={styles.big}>{bike.odometerKm.toLocaleString('pt-BR')} km</ThemedText>
+                <Text style={styles.heroBrand}>{bike.brand.toUpperCase()}</Text>
+                <Text style={styles.heroModel}>{bike.model}</Text>
+                <Text style={styles.heroSub}>
+                  {bike.year}
+                  {bike.nickname ? ` · “${bike.nickname}”` : ''}
+                </Text>
+              </View>
+              <View style={[styles.bikeIcon, { backgroundColor: bike.color }]}>
+                <Icon name="motorbike" size={34} color="#fff" />
+              </View>
+            </View>
+            <View style={styles.heroStats}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.heroLabel}>HODÔMETRO</Text>
+                <Text style={styles.heroNumber}>{bike.odometerKm.toLocaleString('pt-BR')} km</Text>
               </View>
               <Pressable style={{ flex: 1 }} onPress={() => refreshFipe(bike)} accessibilityRole="button">
-                <ThemedText type="small" themeColor="textSecondary">
-                  Tabela FIPE
-                </ThemedText>
-                <ThemedText style={styles.big}>
+                <Text style={styles.heroLabel}>TABELA FIPE</Text>
+                <Text style={styles.heroNumber}>
                   {fipeBusy ? 'Consultando…' : bike.fipe ? formatBRL(bike.fipe.price) : 'Consultar'}
-                </ThemedText>
-                {bike.fipe && (
-                  <ThemedText type="small" themeColor="textSecondary">
-                    {bike.fipe.reference}
-                  </ThemedText>
-                )}
+                </Text>
+                {bike.fipe && <Text style={styles.heroSub}>{bike.fipe.reference}</Text>}
               </Pressable>
             </View>
             <View style={styles.row}>
-              <Field
+              <TextInput
                 value={kmText}
                 onChangeText={setKmText}
                 placeholder="Atualizar km"
+                placeholderTextColor="rgba(255,255,255,0.45)"
                 keyboardType="number-pad"
                 accessibilityLabel="Km atual"
-                style={{ flex: 1, minWidth: 0, width: 0 }}
+                style={styles.kmInput}
               />
-              <Button label="Salvar" variant="secondary" disabled={!kmText} onPress={updateKm} />
+              <Pressable
+                onPress={updateKm}
+                disabled={!kmText}
+                accessibilityRole="button"
+                style={[styles.kmBtn, !kmText && { opacity: 0.5 }]}>
+                <Text style={styles.kmBtnText}>Salvar</Text>
+              </Pressable>
             </View>
-            <ErrorText>{error}</ErrorText>
-          </ThemedView>
+            {error && <Text style={styles.heroError}>{error}</Text>}
+          </Animated.View>
 
-          <View style={styles.row}>
-            <ThemedText type="smallBold" style={{ flex: 1 }}>
-              Manutenção
-            </ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              Gasto total {formatBRL(totalSpent(records))}
-            </ThemedText>
+          <View style={styles.quick}>
+            <QuickAction icon="chart-bar" label="Estatísticas" onPress={() => router.push('/estatisticas')} />
+            <QuickAction
+              icon="wrench-outline"
+              label="Manutenção"
+              onPress={() => router.push({ pathname: '/garagem/manutencao', params: { bikeId: bike.id } })}
+            />
+            <QuickAction icon="store-outline" label="Peças" onPress={() => router.push('/explorar/marketplace')} />
+            <QuickAction icon="tools" label="Oficinas" onPress={() => router.push('/explorar/oficinas')} />
           </View>
-          {statuses.map((s) => (
-            <ThemedView key={s.type} type="backgroundElement" style={styles.item}>
-              <View style={[styles.dot, { backgroundColor: LEVEL_COLOR[s.level] }]} />
-              <View style={{ flex: 1 }}>
-                <ThemedText type="smallBold">{SERVICE_LABEL[s.type]}</ThemedText>
-                <ThemedText type="small" themeColor="textSecondary">
-                  {describeDue(s)}
-                </ThemedText>
-              </View>
-              <ThemedText type="smallBold" style={{ color: LEVEL_COLOR[s.level] }}>
-                {LEVEL_LABEL[s.level]}
-              </ThemedText>
-            </ThemedView>
+
+          <SectionHeader
+            title="Manutenção"
+            hint={
+              urgent
+                ? `${urgent} ${urgent === 1 ? 'item pede' : 'itens pedem'} atenção · gasto total ${formatBRL(totalSpent(records))}`
+                : `Tudo em dia · gasto total ${formatBRL(totalSpent(records))}`
+            }
+          />
+          {statuses.map((st, i) => (
+            <Animated.View key={st.type} entering={FadeInDown.delay(60 + i * 40).duration(350)}>
+              <ThemedView type="backgroundElement" style={styles.item}>
+                <View style={[styles.serviceIcon, { backgroundColor: `${LEVEL_COLOR[st.level]}1F` }]}>
+                  <Icon name={SERVICE_ICON[st.type]} size={22} color={LEVEL_COLOR[st.level]} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <ThemedText type="smallBold" style={{ fontSize: 16 }}>
+                    {SERVICE_LABEL[st.type]}
+                  </ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {describeDue(st)}
+                  </ThemedText>
+                </View>
+                <View>
+                  <Tag label={LEVEL_LABEL[st.level].toUpperCase()} color={LEVEL_COLOR[st.level]} />
+                </View>
+              </ThemedView>
+            </Animated.View>
           ))}
           <Button
             label="Registrar manutenção"
+            icon="plus"
             onPress={() => router.push({ pathname: '/garagem/manutencao', params: { bikeId: bike.id } })}
           />
 
-          <ThemedText type="smallBold" style={{ marginTop: 8 }}>
-            Histórico
-          </ThemedText>
-          {history.map((r) => (
-            <View key={r.id} style={styles.hist}>
-              <ThemedText type="small" style={{ flex: 1 }}>
-                {r.date.split('-').reverse().join('/')} · {SERVICE_LABEL[r.type]}
-                {r.shop ? ` · ${r.shop}` : ''}
-              </ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                {r.odometerKm.toLocaleString('pt-BR')} km{r.costBRL ? ` · ${formatBRL(r.costBRL)}` : ''}
-              </ThemedText>
-            </View>
-          ))}
+          <SectionHeader title="Histórico" />
+          <ThemedView type="backgroundElement" style={styles.histCard}>
+            {history.map((r, i) => (
+              <View
+                key={r.id}
+                style={[
+                  styles.hist,
+                  i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.backgroundSelected },
+                ]}>
+                <Icon name={SERVICE_ICON[r.type]} size={20} color={theme.textSecondary} />
+                <View style={{ flex: 1 }}>
+                  <ThemedText type="smallBold">{SERVICE_LABEL[r.type]}</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {r.date.split('-').reverse().join('/')} · {r.odometerKm.toLocaleString('pt-BR')} km
+                    {r.shop ? ` · ${r.shop}` : ''}
+                  </ThemedText>
+                </View>
+                {!!r.costBRL && <ThemedText type="smallBold">{formatBRL(r.costBRL)}</ThemedText>}
+              </View>
+            ))}
+          </ThemedView>
         </ScrollView>
       </SafeAreaView>
     </ThemedView>
   );
 }
 
+function QuickAction({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      style={({ pressed }) => [styles.qa, pressed && { opacity: 0.6 }]}>
+      <ThemedView type="backgroundElement" style={styles.qaIcon}>
+        <Icon name={icon} size={24} color={theme.text} />
+      </ThemedView>
+      <ThemedText type="small" style={{ fontWeight: '600' }}>
+        {label}
+      </ThemedText>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  body: { padding: 16, gap: 10 },
-  card: { borderRadius: 18, padding: 14, gap: 8 },
-  bikeName: { fontSize: 22, fontWeight: '700', lineHeight: 28 },
-  big: { fontSize: 20, fontWeight: '700', lineHeight: 26 },
+  body: { padding: 16, gap: 12 },
+  hero: { backgroundColor: Brand.ink, borderRadius: 24, padding: 18, paddingLeft: 24, gap: 16, overflow: 'hidden' },
+  stripe: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 8 },
+  heroTop: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
+  heroBrand: { color: Brand.primary, fontFamily: Font.bold, fontSize: 13, letterSpacing: 1.5 },
+  heroModel: { color: '#fff', fontFamily: Font.displayHeavy, fontSize: 30, lineHeight: 32 },
+  heroSub: { color: 'rgba(255,255,255,0.6)', fontFamily: Font.regular, fontSize: 14 },
+  bikeIcon: { width: 58, height: 58, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  heroStats: { flexDirection: 'row', gap: 12 },
+  heroLabel: { color: 'rgba(255,255,255,0.55)', fontFamily: Font.bold, fontSize: 11, letterSpacing: 1.2 },
+  heroNumber: { color: '#fff', fontFamily: Font.display, fontSize: 26, lineHeight: 30 },
+  heroError: { color: '#ffb4a8', fontFamily: Font.semibold, fontSize: 14 },
+  kmInput: {
+    flex: 1,
+    minWidth: 0,
+    width: 0,
+    backgroundColor: Brand.inkSoft,
+    color: '#fff',
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 16,
+    fontFamily: Font.regular,
+  },
+  kmBtn: {
+    backgroundColor: Brand.primary,
+    borderRadius: 14,
+    paddingHorizontal: 18,
+    minHeight: 46,
+    justifyContent: 'center',
+  },
+  kmBtnText: { color: '#fff', fontFamily: Font.bold, fontSize: 16 },
+  quick: { flexDirection: 'row', justifyContent: 'space-between' },
+  qa: { alignItems: 'center', gap: 6, flex: 1 },
+  qaIcon: { width: 56, height: 56, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  item: { borderRadius: 14, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  dot: { width: 12, height: 12, borderRadius: 6 },
-  hist: { flexDirection: 'row', gap: 8, paddingVertical: 6 },
+  item: { borderRadius: 18, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  serviceIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  histCard: { borderRadius: 18, paddingHorizontal: 14 },
+  hist: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
 });
