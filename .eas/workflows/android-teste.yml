@@ -1,0 +1,14 @@
+# Gera o APK de teste do Rotta para Android a cada push na main.
+# Também dá para rodar na mão pelo site da Expo (Workflows > Run).
+name: APK de teste (Android)
+
+on:
+  push:
+    branches: ['main']
+
+jobs:
+  build_android:
+    type: build
+    params:
+      platform: android
+      profile: preview
