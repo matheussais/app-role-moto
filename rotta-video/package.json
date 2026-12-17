@@ -1,0 +1,30 @@
+{
+  "name": "rotta-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vídeo de apresentação do Rotta para o Instagram, feito em Remotion só com telas do app.",
+  "scripts": {
+    "dev": "remotion studio",
+    "typecheck": "tsc --noEmit",
+    "render": "npm run render:principal && npm run render:cortes",
+    "render:principal": "remotion render Rotta60 out/rotta-60s.mp4",
+    "render:cortes": "npm run render:corte1 && npm run render:corte2 && npm run render:corte3",
+    "render:corte1": "remotion render Corte1NinguemFica out/rotta-15s-ninguem-fica-pra-tras.mp4",
+    "render:corte2": "remotion render Corte2WhatsappEstrada out/rotta-15s-do-whatsapp-a-estrada.mp4",
+    "render:corte3": "remotion render Corte3RoleViraPost out/rotta-15s-o-role-vira-post.mp4",
+    "capa": "remotion still Rotta60 out/capa.png --frame=1760"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@remotion/cli": "4.0.550",
+    "@remotion/paths": "4.0.550",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.550"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.2",
+    "typescript": "~5.9.2"
+  }
+}
