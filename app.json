@@ -1,23 +1,25 @@
 {
   "expo": {
-    "name": "app-role-moto",
+    "name": "Rolê de Moto",
     "slug": "app-role-moto",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "approlemoto",
+    "scheme": "rolemoto",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.rolemoto.app"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#23272d",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.rolemoto.app"
     },
     "web": {
       "output": "server",
@@ -28,11 +30,28 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#23272d",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
-      ]
+      ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "O Rolê de Moto usa sua localização, mesmo com o app fechado, para mostrar onde você está aos membros dos seus grupos e gravar o trajeto dos rolês.",
+          "locationWhenInUsePermission": "O Rolê de Moto usa sua localização para mostrar você no mapa do grupo.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "O Rolê de Moto acessa suas fotos e vídeos para você publicar os rolês."
+        }
+      ],
+      "expo-maps"
     ],
     "experiments": {
       "typedRoutes": true,

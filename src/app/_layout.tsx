@@ -4,6 +4,8 @@ import { useColorScheme } from 'react-native';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import AppTabs from '@/components/app-tabs';
+// Registra a tarefa de localização em segundo plano antes de qualquer tela.
+import '@/lib/location-task';
 
 SplashScreen.preventAutoHideAsync();
 

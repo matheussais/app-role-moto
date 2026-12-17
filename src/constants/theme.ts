@@ -63,3 +63,6 @@ export const Spacing = {
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
+
+/** Vermelho do app: botões, alertas e o trajeto no mapa. */
+export const Accent = '#e3342b';

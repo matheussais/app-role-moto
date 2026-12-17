@@ -1,56 +1,49 @@
-# Welcome to your Expo app 👋
+# Rolê de Moto
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+App para grupos de motociclistas que saem juntos. Cada pessoa cadastra a moto, o grupo aparece no mapa ao vivo e, depois do rolê, dá para publicar o trajeto com fotos, vídeos e a galera marcada, e compartilhar no Instagram.
 
-## Get started
+"Rolê de Moto" é um nome provisório.
 
-1. Install dependencies
+## O que já existe
 
-   ```bash
-   npm install
-   ```
+- **Grupo ao vivo** (`src/app/index.tsx`): mapa com um pino por moto, lista de pilotos e alerta de quem ficou a mais de 2 km do grupo.
+- **Feed** (`src/app/feed.tsx`): posts dos amigos e sugeridos, com distância, tempo, velocidade média e máxima. Sem ranking.
+- **Publicar** (`src/app/publicar.tsx`): escolher fotos e vídeos, marcar a galera, legenda e compartilhar.
+- **Perfil** (`src/app/perfil.tsx`): moto e o botão de ligar ou pausar a localização.
+- **Localização sempre ligada** (`src/lib/location-task.ts`): envia a posição em segundo plano pela internet móvel e grava os pontos do trajeto durante um rolê.
+- **Estatísticas** (`src/lib/stats.ts`): distância, tempo em movimento, velocidade média e máxima, e quem ficou para trás.
+- **Banco** (`supabase/migrations/0001_init.sql`): tabelas, regras de acesso (a localização só é vista por quem divide grupo) e o feed.
 
-2. Start the app
+Sem as variáveis do Supabase, o app roda em **modo demonstração** com dados de exemplo (Curitiba até Morretes pela Estrada da Graciosa).
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Como rodar
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+O mapa e a localização em segundo plano usam código nativo, então rode num build de desenvolvimento:
 
-### Other setup steps
+```bash
+npx expo run:android   # ou run:ios num Mac
+# ou na nuvem, sem Xcode/Android Studio:
+npx eas-cli@latest build --profile development
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Ligar ao Supabase
 
-## Learn more
+1. Crie um projeto em supabase.com.
+2. Rode `supabase/migrations/0001_init.sql` no SQL Editor (ou `supabase db push` com a CLI).
+3. Copie `.env.example` para `.env` e preencha a URL e a chave anônima.
+4. No Android, o Google Maps precisa de uma chave da Google Cloud em `android.config.googleMaps.apiKey` no `app.json`.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Próximos passos
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- [ ] Login (Google, Apple, telefone) e cadastro da moto.
+- [ ] Criar grupo e entrar por link de convite.
+- [ ] Ligar as telas ao Supabase no lugar dos dados de exemplo.
+- [ ] Começar e encerrar rolê, e montar o resumo a partir de `ride_points`.
+- [ ] Subir fotos e vídeos no Storage e criar o post.
+- [ ] Story do Instagram: gerar a arte 9:16 do trajeto e abrir o Stories direto. Exige um App ID do Facebook ([documentação da Meta](https://developers.facebook.com/docs/instagram-platform/sharing-to-stories)). Hoje o botão abre o menu de compartilhar do celular.
+- [ ] Economia de bateria: enviar menos quando a moto está parada e revisar os textos de permissão para a revisão das lojas.

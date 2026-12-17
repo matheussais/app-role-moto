@@ -1,98 +1,106 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
+import { Avatar } from '@/components/avatar';
+import { GroupMap } from '@/components/group-map';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { Accent, BottomTabInset } from '@/constants/theme';
+import { useGroupPositions } from '@/hooks/use-group-positions';
+import { SAMPLE_RIDERS } from '@/lib/sample-data';
+import { distanceKm, formatKm, ridersFarBehind } from '@/lib/stats';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+/** Distância a partir da qual alguém conta como "ficou para trás". */
+const BEHIND_LIMIT_KM = 2;
+
+export default function GroupLiveScreen() {
+  // TODO: carregar o grupo e os membros do Supabase; por enquanto, grupo de exemplo.
+  const riders = SAMPLE_RIDERS;
+  const positions = useGroupPositions('bonde-da-serra', riders.map((r) => r.id));
+  const [focusId, setFocusId] = useState<string | null>(null);
+
+  const behind = ridersFarBehind(positions, BEHIND_LIMIT_KM);
+  const me = positions.find((p) => p.userId === riders[0].id);
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
-
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
+    <ThemedView style={{ flex: 1 }}>
+      <SafeAreaView edges={['top']} style={styles.header}>
+        <ThemedText type="subtitle">Bonde da Serra</ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">
+          {riders.length} pilotos · localização ao vivo
         </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
       </SafeAreaView>
+
+      <View style={{ flex: 1 }}>
+        <GroupMap riders={riders} positions={positions} focusId={focusId} onSelect={setFocusId} />
+        {behind.map((p) => {
+          const r = riders.find((x) => x.id === p.userId);
+          if (!r) return null;
+          const km = me ? distanceKm(me, p) : null;
+          return (
+            <Pressable
+              key={p.userId}
+              style={styles.alert}
+              onPress={() => setFocusId(p.userId)}
+              accessibilityRole="button">
+              <ThemedText style={styles.alertText}>
+                {r.name} ficou {km != null ? formatKm(km) : 'longe'} para trás. Toque para ver no mapa.
+              </ThemedText>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <ThemedView type="backgroundElement" style={[styles.sheet, { paddingBottom: BottomTabInset + 12 }]}>
+        <ScrollView horizontal contentContainerStyle={{ gap: 8 }} showsHorizontalScrollIndicator={false}>
+          {riders.map((r) => {
+            const p = positions.find((x) => x.userId === r.id);
+            const selected = focusId === r.id;
+            return (
+              <Pressable
+                key={r.id}
+                onPress={() => setFocusId(r.id)}
+                style={[styles.rider, selected && { borderColor: Accent }]}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}>
+                <Avatar rider={r} size={28} />
+                <View>
+                  <ThemedText type="smallBold">{r.name}</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {p?.speedKmh != null ? `${p.speedKmh} km/h` : 'sem sinal'}
+                  </ThemedText>
+                </View>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      </ThemedView>
     </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
+  header: { paddingHorizontal: 16, paddingBottom: 8 },
+  alert: {
+    position: 'absolute',
+    top: 12,
+    left: 12,
+    right: 12,
+    backgroundColor: Accent,
+    borderRadius: 14,
+    padding: 12,
+  },
+  alertText: { color: '#fff', fontWeight: '600' },
+  sheet: { paddingTop: 12, paddingHorizontal: 12 },
+  rider: {
     flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
     alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+    gap: 8,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+    borderRadius: 14,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
   },
 });
