@@ -1,37 +1,68 @@
+import { Image, type ImageRef } from 'expo-image';
 import { AppleMaps, GoogleMaps } from 'expo-maps';
+import { useEffect, useState } from 'react';
 import { Platform, StyleSheet } from 'react-native';
 
-import type { LivePosition, Rider, RoutePoint } from '@/lib/types';
+import { Accent } from '@/constants/theme';
+import type { LivePosition, Rider } from '@/lib/types';
+
+type LatLng = { latitude: number; longitude: number };
 
 type Props = {
   riders: Rider[];
   positions: LivePosition[];
-  route?: RoutePoint[];
+  /** Rota planejada do rolê, desenhada para todo o grupo. */
+  route?: LatLng[];
   focusId?: string | null;
   onSelect?: (riderId: string) => void;
 };
 
-/** Mapa com um pino por moto (Apple Maps no iPhone, Google Maps no Android). */
+/** Carrega a foto de cada piloto uma vez, para usar como ícone no mapa. */
+function useRiderPhotos(riders: Rider[]) {
+  const [photos, setPhotos] = useState<Record<string, ImageRef>>({});
+  const key = riders.map((r) => `${r.id}:${r.photoUrl ?? ''}`).join('|');
+  useEffect(() => {
+    let alive = true;
+    riders.forEach((r) => {
+      if (!r.photoUrl) return;
+      // TODO: recortar em círculo com borda na cor da moto (gerar no servidor ao salvar a foto).
+      Image.loadAsync({ uri: r.photoUrl }, { maxWidth: 96, maxHeight: 96 })
+        .then((ref) => alive && setPhotos((p) => ({ ...p, [r.id]: ref })))
+        .catch(() => {});
+    });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return photos;
+}
+
+/**
+ * Mapa do grupo: rota planejada em vermelho e cada piloto como bolinha com a foto
+ * (ou um pino na cor da moto, sem foto). Apple Maps no iPhone, Google Maps no Android,
+ * os dois com o ponto azul do GPS de quem está usando.
+ */
 export function GroupMap({ riders, positions, route, focusId, onSelect }: Props) {
+  const photos = useRiderPhotos(riders);
   const byId = new Map(riders.map((r) => [r.id, r]));
   const focus = positions.find((p) => p.userId === focusId) ?? positions[0] ?? route?.[0];
   const camera = focus
     ? { coordinates: { latitude: focus.latitude, longitude: focus.longitude }, zoom: focusId ? 13 : 10 }
     : undefined;
 
-  const markers = positions.map((p) => {
+  const pins = positions.map((p) => {
     const r = byId.get(p.userId);
     return {
       id: p.userId,
       coordinates: { latitude: p.latitude, longitude: p.longitude },
       title: r?.name ?? '',
-      tintColor: r?.color,
       snippet: r?.bike,
+      color: r?.color ?? Accent,
+      photo: photos[p.userId],
     };
   });
-  const polylines = route?.length
-    ? [{ coordinates: route.map(({ latitude, longitude }) => ({ latitude, longitude })), color: '#e3342b', width: 5 }]
-    : [];
+  const polylines = route?.length ? [{ coordinates: route, color: Accent, width: 6 }] : [];
   const handleClick = (m: { id?: string }) => m.id && onSelect?.(m.id);
 
   if (Platform.OS === 'ios') {
@@ -39,8 +70,12 @@ export function GroupMap({ riders, positions, route, focusId, onSelect }: Props)
       <AppleMaps.View
         style={styles.map}
         cameraPosition={camera}
-        markers={markers}
         polylines={polylines}
+        properties={{ isMyLocationEnabled: true }}
+        markers={pins.filter((p) => !p.photo).map(({ photo: _p, color, ...m }) => ({ ...m, tintColor: color }))}
+        annotations={pins
+          .filter((p) => p.photo)
+          .map((p) => ({ id: p.id, coordinates: p.coordinates, title: p.title, icon: p.photo, backgroundColor: p.color }))}
         onMarkerClick={handleClick}
       />
     );
@@ -49,8 +84,9 @@ export function GroupMap({ riders, positions, route, focusId, onSelect }: Props)
     <GoogleMaps.View
       style={styles.map}
       cameraPosition={camera}
-      markers={markers}
       polylines={polylines}
+      properties={{ isMyLocationEnabled: true }}
+      markers={pins.map(({ photo, color: _c, ...m }) => ({ ...m, ...(photo ? { icon: photo } : {}) }))}
       onMarkerClick={handleClick}
     />
   );

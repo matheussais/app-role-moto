@@ -35,7 +35,7 @@ export function useGroupPositions(groupId: string, memberIds: string[]) {
 
   useEffect(() => {
     if (!supabase) {
-      // Modo demonstração: o grupo anda pela Estrada da Graciosa.
+      // Modo demonstração: o grupo sobe para Campos do Jordão.
       let progress = DEMO_START;
       const id = setInterval(() => {
         progress = Math.min(0.95, progress + 0.004);

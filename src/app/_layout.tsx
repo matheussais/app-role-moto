@@ -43,6 +43,8 @@ function RootStack() {
         <Stack.Screen name="grupos/index" options={{ title: 'Meus grupos' }} />
         <Stack.Screen name="grupos/novo" options={{ title: 'Novo grupo', presentation: 'modal' }} />
         <Stack.Screen name="grupos/convidar" options={{ title: 'Convidar a galera', presentation: 'modal' }} />
+        <Stack.Screen name="garagem/moto-nova" options={{ title: 'Cadastrar moto' }} />
+        <Stack.Screen name="garagem/manutencao" options={{ title: 'Registrar manutenção', presentation: 'modal' }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="login" options={{ headerShown: false }} />

@@ -24,6 +24,10 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Label>Publicar</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="camera" md="photo_camera" />
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="garagem">
+        <NativeTabs.Trigger.Label>Garagem</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="wrench.and.screwdriver" md="build" />
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="perfil">
         <NativeTabs.Trigger.Label>Perfil</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="person" md="person" />

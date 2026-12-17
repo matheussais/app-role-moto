@@ -9,8 +9,8 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Accent, BottomTabInset } from '@/constants/theme';
 import { useGroupPositions } from '@/hooks/use-group-positions';
-import { SAMPLE_RIDERS } from '@/lib/sample-data';
-import { distanceKm, formatKm, ridersFarBehind } from '@/lib/stats';
+import { SAMPLE_PLANNED, SAMPLE_RIDERS } from '@/lib/sample-data';
+import { distanceKm, formatDuration, formatKm, ridersFarBehind } from '@/lib/stats';
 
 /** Distância a partir da qual alguém conta como "ficou para trás". */
 const BEHIND_LIMIT_KM = 2;
@@ -20,6 +20,8 @@ export default function GroupLiveScreen() {
   const riders = SAMPLE_RIDERS;
   const positions = useGroupPositions('bonde-da-serra', riders.map((r) => r.id));
   const [focusId, setFocusId] = useState<string | null>(null);
+  // TODO: rota do rolê ativo do grupo (tabela rides), calculada com planRoute().
+  const plan = SAMPLE_PLANNED;
 
   const behind = ridersFarBehind(positions, BEHIND_LIMIT_KM);
   const me = positions.find((p) => p.userId === riders[0].id);
@@ -27,9 +29,12 @@ export default function GroupLiveScreen() {
   return (
     <ThemedView style={{ flex: 1 }}>
       <SafeAreaView edges={['top']} style={styles.header}>
-        <ThemedText type="subtitle">Bonde da Serra</ThemedText>
+        <ThemedText type="subtitle">{plan.title}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          {riders.length} pilotos · localização ao vivo
+          Bonde da Serra · {riders.length} pilotos · ao vivo
+        </ThemedText>
+        <ThemedText type="smallBold">
+          {plan.from} → {plan.to} · {plan.distanceKm} km · {formatDuration(plan.durationMin)}
         </ThemedText>
         <Link href="/grupos" style={styles.groupsLink}>
           <ThemedText type="smallBold" style={{ color: Accent }}>
@@ -39,7 +44,7 @@ export default function GroupLiveScreen() {
       </SafeAreaView>
 
       <View style={{ flex: 1 }}>
-        <GroupMap riders={riders} positions={positions} focusId={focusId} onSelect={setFocusId} />
+        <GroupMap riders={riders} positions={positions} route={plan.points} focusId={focusId} onSelect={setFocusId} />
         {behind.map((p) => {
           const r = riders.find((x) => x.id === p.userId);
           if (!r) return null;

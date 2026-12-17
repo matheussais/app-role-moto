@@ -1,11 +1,11 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import type { LivePosition, Rider, RoutePoint } from '@/lib/types';
+import type { LivePosition, Rider } from '@/lib/types';
 
 type Props = {
   riders: Rider[];
   positions: LivePosition[];
-  route?: RoutePoint[];
+  route?: { latitude: number; longitude: number }[];
   focusId?: string | null;
   onSelect?: (riderId: string) => void;
 };

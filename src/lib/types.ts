@@ -5,6 +5,8 @@ export type Rider = {
   /** Cor da moto, usada no pino do mapa. */
   color: string;
   bike: string;
+  /** Foto do perfil, mostrada como bolinha no mapa. */
+  photoUrl?: string | null;
 };
 
 export type LivePosition = {

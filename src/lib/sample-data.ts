@@ -1,5 +1,6 @@
 // Dados de exemplo para o modo demonstração. Pessoas e motos são fictícias.
 import { rideStats } from './stats';
+import { SJC_TO_CAMPOS_DO_JORDAO } from './sample-route';
 import type { LivePosition, Post, Rider, RoutePoint } from './types';
 
 export const SAMPLE_RIDERS: Rider[] = [
@@ -13,47 +14,32 @@ export const SAMPLE_RIDERS: Rider[] = [
 
 export const ME = SAMPLE_RIDERS[0];
 
-// Curitiba → Quatro Barras → Estrada da Graciosa → Morretes (aproximado).
-const WAYPOINTS: [number, number][] = [
-  [-25.4284, -49.2733],
-  [-25.3967, -49.1772],
-  [-25.3655, -49.0767],
-  [-25.3402, -48.9921],
-  [-25.3561, -48.9346],
-  [-25.4021, -48.8902],
-  [-25.4398, -48.8611],
-  [-25.4769, -48.8343],
-];
-
-/** Trajeto de exemplo com um ponto a cada ~15 s. */
+/** Trajeto de exemplo sobre a rota real até Campos do Jordão, um ponto a cada ~20 s. */
 export function sampleRoute(start = Date.now() - 2 * 3_600_000): RoutePoint[] {
-  const pts: RoutePoint[] = [];
   let t = start;
-  WAYPOINTS.slice(1).forEach(([lat, lon], i) => {
-    const [pLat, pLon] = WAYPOINTS[i];
-    const steps = 40;
-    for (let s = 0; s < steps; s++) {
-      const f = s / steps;
-      const speedKmh = 30 + 40 * Math.abs(Math.sin((i * steps + s) / 9));
-      pts.push({
-        latitude: pLat + (lat - pLat) * f,
-        longitude: pLon + (lon - pLon) * f,
-        timestamp: t,
-        speed: speedKmh / 3.6,
-      });
-      t += 15_000;
-    }
+  return SJC_TO_CAMPOS_DO_JORDAO.map(([latitude, longitude], i) => {
+    const speedKmh = 35 + 35 * Math.abs(Math.sin(i / 9));
+    const p = { latitude, longitude, timestamp: t, speed: speedKmh / 3.6 };
+    t += 22_000;
+    return p;
   });
-  const [lat, lon] = WAYPOINTS[WAYPOINTS.length - 1];
-  pts.push({ latitude: lat, longitude: lon, timestamp: t, speed: 0 });
-  return pts;
 }
+
+/** Rota planejada do rolê de exemplo. */
+export const SAMPLE_PLANNED = {
+  title: 'Rolê pra Campos do Jordão',
+  from: 'São José dos Campos',
+  to: 'Campos do Jordão',
+  distanceKm: 83,
+  durationMin: 90,
+  points: SJC_TO_CAMPOS_DO_JORDAO.map(([latitude, longitude]) => ({ latitude, longitude })),
+};
 
 /** Posições ao vivo de exemplo: o grupo junto e o Japa para trás. */
 export function sampleLivePositions(progress: number): LivePosition[] {
   const route = sampleRoute();
   const at = (f: number) => route[Math.max(0, Math.min(route.length - 1, Math.floor(f * route.length)))];
-  const offsets: Record<string, number> = { mt: 0, ju: 0.012, ra: 0.024, du: -0.01, bi: 0.018, ja: -0.16 };
+  const offsets: Record<string, number> = { mt: 0, ju: 0.02, ra: 0.035, du: -0.015, bi: 0.05, ja: -0.18 };
   return SAMPLE_RIDERS.map((r) => {
     const p = at(progress + offsets[r.id]);
     return {
@@ -72,8 +58,8 @@ export const SAMPLE_POSTS: Post[] = [
   {
     id: 'p1',
     author: SAMPLE_RIDERS[1],
-    title: 'Estrada da Graciosa',
-    caption: 'Serra com o bonde. Barreado em Morretes!',
+    title: 'Campos do Jordão',
+    caption: 'Subida da serra com o bonde. Chocolate quente no Capivari!',
     createdAt: new Date(Date.now() - 86_400_000).toISOString(),
     stats: rideStats(route),
     route,
