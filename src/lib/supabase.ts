@@ -10,13 +10,19 @@ const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
  */
 export const isDemoMode = !url || !anonKey;
 
+/**
+ * Ao gerar o app, o Expo Router avalia as telas no Node (sem `window`), onde o
+ * AsyncStorage da web quebra. Nesse caso o cliente não guarda nem renova sessão.
+ */
+const isServer = process.env.EXPO_OS === 'web' && typeof window === 'undefined';
+
 export const supabase: SupabaseClient | null = isDemoMode
   ? null
   : createClient(url!, anonKey!, {
       auth: {
-        storage: AsyncStorage,
-        autoRefreshToken: true,
-        persistSession: true,
+        storage: isServer ? undefined : AsyncStorage,
+        autoRefreshToken: !isServer,
+        persistSession: !isServer,
         detectSessionInUrl: false,
         // Login pelo link do e-mail: o link volta para o app com ?code=… (ver src/app/entrar-email.tsx).
         flowType: 'pkce',
