@@ -70,6 +70,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "owner": "mathsaiss-team",
+    "extra": {
+      "eas": {
+        "projectId": "68dff88c-1878-4888-a632-497ab9e1c647"
+      }
     }
   }
 }
