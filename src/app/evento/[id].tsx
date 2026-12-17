@@ -13,6 +13,8 @@ import { useTheme } from '@/hooks/use-theme';
 import {
   answerEvent,
   countBy,
+  decideRequest,
+  kmToStart,
   isHappeningSoon,
   shareEventOnWhatsApp,
   startEventRide,
@@ -50,7 +52,21 @@ export default function EventScreen() {
       .map(([uid]) => SAMPLE_RIDERS.find((r) => r.id === uid))
       .filter((r) => r != null);
   const goingList = people('vou');
+  const requests = people('pedido');
   const soon = isHappeningSoon(event);
+  const isOrganizer = event.organizerId === ME.id;
+  const organizer = SAMPLE_RIDERS.find((r) => r.id === event.organizerId);
+  // Rolê aberto de alguém de fora: em vez de Vou/Talvez, um botão de pedir para ir.
+  const stranger = event.visibility === 'publico' && event.requireApproval && !isOrganizer && mine !== 'vou';
+  const distance = kmToStart(event);
+
+  const decide = async (userId: string, accept: boolean) => {
+    try {
+      await decideRequest(event.id, userId, accept);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Não deu para responder ao pedido.');
+    }
+  };
 
   const answer = async (s: Rsvp) => {
     setError(null);
@@ -91,30 +107,109 @@ export default function EventScreen() {
         </ThemedView>
         {!!event.description && <ThemedText>{event.description}</ThemedText>}
 
-        <ThemedText type="smallBold" style={{ marginTop: 6 }}>
-          Você vai?
-        </ThemedText>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          {ANSWERS.map(([value, label]) => {
-            const on = mine === value;
-            return (
-              <Pressable
-                key={value}
-                onPress={() => answer(value)}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: on }}
-                style={[
-                  styles.answer,
-                  on ? { backgroundColor: Accent, borderColor: Accent } : { borderColor: theme.backgroundSelected },
-                ]}>
-                <ThemedText type="smallBold" style={on ? { color: '#fff' } : undefined}>
-                  {label}
+        {organizer && !isOrganizer && event.visibility === 'publico' && (
+          <ThemedView type="backgroundElement" style={styles.host}>
+            <Avatar rider={organizer} size={48} />
+            <View style={{ flex: 1 }}>
+              <ThemedText type="smallBold">
+                {organizer.name}
+                {organizer.city ? `, de ${organizer.city}` : ''}
+              </ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                {organizer.bike}
+                {organizer.ridesCount != null ? ` · ${organizer.ridesCount} rolês no app` : ''}
+              </ThemedText>
+              {Number.isFinite(distance) && (
+                <ThemedText type="small" themeColor="textSecondary">
+                  Saída a {formatKm(distance)} de você
                 </ThemedText>
-              </Pressable>
-            );
-          })}
-        </View>
+              )}
+            </View>
+          </ThemedView>
+        )}
+
+        {stranger ? (
+          <View style={{ gap: 8, marginTop: 6 }}>
+            {mine === 'pedido' ? (
+              <ThemedView type="backgroundElement" style={styles.notice}>
+                <ThemedText type="smallBold">Pedido enviado!</ThemedText>
+                <ThemedText type="small" themeColor="textSecondary">
+                  Quando {event.organizerName} aceitar, você entra no grupo do rolê e aparece no mapa com a galera.
+                </ThemedText>
+              </ThemedView>
+            ) : (
+              <>
+                <ThemedText type="small" themeColor="textSecondary">
+                  Não conhece ninguém? Esse rolê é aberto justamente para fazer amizade.
+                </ThemedText>
+                <Button label="Quero ir junto" onPress={() => answer('vou')} />
+              </>
+            )}
+          </View>
+        ) : (
+          <>
+            <ThemedText type="smallBold" style={{ marginTop: 6 }}>
+              Você vai?
+            </ThemedText>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              {ANSWERS.map(([value, label]) => {
+                const on = mine === value;
+                return (
+                  <Pressable
+                    key={value}
+                    onPress={() => answer(value)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: on }}
+                    style={[
+                      styles.answer,
+                      on ? { backgroundColor: Accent, borderColor: Accent } : { borderColor: theme.backgroundSelected },
+                    ]}>
+                    <ThemedText type="smallBold" style={on ? { color: '#fff' } : undefined}>
+                      {label}
+                    </ThemedText>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </>
+        )}
         <ErrorText>{error}</ErrorText>
+        {isOrganizer && requests.length > 0 && (
+          <View style={{ gap: 8, marginTop: 6 }}>
+            <ThemedText type="smallBold">Pedidos para ir ({requests.length})</ThemedText>
+            {requests.map((r) => (
+              <ThemedView key={r.id} type="backgroundElement" style={styles.host}>
+                <Avatar rider={r} size={44} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <ThemedText type="smallBold">
+                    {r.name}
+                    {r.city ? `, de ${r.city}` : ''}
+                  </ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
+                    {r.bike}
+                    {r.ridesCount != null ? ` · ${r.ridesCount} rolês` : ''}
+                  </ThemedText>
+                </View>
+                <Pressable
+                  onPress={() => decide(r.id, false)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Recusar ${r.name}`}
+                  style={[styles.small, { borderColor: theme.backgroundSelected }]}>
+                  <ThemedText type="smallBold">Recusar</ThemedText>
+                </Pressable>
+                <Pressable
+                  onPress={() => decide(r.id, true)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Aceitar ${r.name}`}
+                  style={[styles.small, { backgroundColor: Accent, borderColor: Accent }]}>
+                  <ThemedText type="smallBold" style={{ color: '#fff' }}>
+                    Aceitar
+                  </ThemedText>
+                </Pressable>
+              </ThemedView>
+            ))}
+          </View>
+        )}
         {mine === 'vou' && (
           <ThemedText type="small" themeColor="textSecondary">
             Você está no grupo ao vivo do rolê. No dia, todo mundo que confirmou aparece no mapa sobre esta rota.
@@ -168,6 +263,8 @@ const styles = StyleSheet.create({
     borderLeftColor: '#16a37b',
   },
   facts: { borderRadius: 14, padding: 12, gap: 6 },
+  host: { borderRadius: 14, padding: 12, flexDirection: 'row', gap: 12, alignItems: 'center' },
+  small: { borderWidth: 1.5, borderRadius: 10, paddingHorizontal: 10, minHeight: 40, justifyContent: 'center' },
   answer: {
     flex: 1,
     borderWidth: 1.5,

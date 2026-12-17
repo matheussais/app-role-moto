@@ -7,6 +7,10 @@ export type Rider = {
   bike: string;
   /** Foto do perfil, mostrada como bolinha no mapa. */
   photoUrl?: string | null;
+  /** Cidade, mostrada para quem ainda não conhece a pessoa. */
+  city?: string;
+  /** Rolês feitos no app, para quem aprova um pedido saber com quem vai. */
+  ridesCount?: number;
 };
 
 export type LivePosition = {

@@ -6,7 +6,7 @@ import { RouteThumb } from '@/components/route-thumb';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Accent } from '@/constants/theme';
-import { countBy, going, type RideEvent } from '@/lib/events';
+import { countBy, going, kmToStart, type RideEvent } from '@/lib/events';
 import { SAMPLE_RIDERS } from '@/lib/sample-data';
 import { formatDuration, formatKm } from '@/lib/stats';
 
@@ -40,6 +40,18 @@ export function EventCard({ event }: { event: RideEvent }) {
             {formatEventDate(event.startsAt).toUpperCase()}
           </ThemedText>
           <ThemedText type="smallBold">{event.title}</ThemedText>
+          {event.visibility === 'publico' && (
+            <View style={styles.openRow}>
+              <View style={styles.openBadge}>
+                <ThemedText type="small" style={styles.openText}>
+                  ABERTO
+                </ThemedText>
+              </View>
+              <ThemedText type="small" themeColor="textSecondary" numberOfLines={1} style={{ flex: 1 }}>
+                {event.city} · a {formatKm(kmToStart(event))} de você
+              </ThemedText>
+            </View>
+          )}
           <ThemedText type="small" themeColor="textSecondary">
             {event.from} → {event.to} · {formatKm(event.distanceKm)} · {formatDuration(event.durationMin)}
           </ThemedText>
@@ -63,5 +75,8 @@ export function EventCard({ event }: { event: RideEvent }) {
 const styles = StyleSheet.create({
   card: { borderRadius: 16, padding: 10, flexDirection: 'row', gap: 12 },
   faces: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
+  openRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  openBadge: { backgroundColor: '#16a37b', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1 },
+  openText: { color: '#fff', fontWeight: '800', fontSize: 11, letterSpacing: 0.5 },
   face: { borderRadius: 14, borderWidth: 2, borderColor: '#fff' },
 });

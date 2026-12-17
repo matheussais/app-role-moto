@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 
 import { RouteThumb } from '@/components/route-thumb';
 import { ThemedText } from '@/components/themed-text';
@@ -42,6 +42,7 @@ export default function NewEventScreen() {
   const [meetingPlace, setMeetingPlace] = useState('');
   const [description, setDescription] = useState('');
   const [visibility, setVisibility] = useState<RideEvent['visibility']>('convidados');
+  const [requireApproval, setRequireApproval] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -65,6 +66,8 @@ export default function NewEventScreen() {
         curvesPerKm: route.curvesPerKm,
         points: route.points,
         visibility,
+        requireApproval: visibility === 'publico' && requireApproval,
+        city: route.from,
       });
       router.replace({
         pathname: '/evento/[id]',
@@ -136,7 +139,7 @@ export default function NewEventScreen() {
             {(
               [
                 ['convidados', 'Só convidados', 'Quem recebe o link'],
-                ['publico', 'Aberto', 'Aparece no calendário da região'],
+                ['publico', 'Aberto a todos', 'Quem pilota perto vê no feed e pede para ir'],
               ] as const
             ).map(([value, label, hint]) => {
               const on = visibility === value;
@@ -156,6 +159,19 @@ export default function NewEventScreen() {
             })}
           </View>
 
+          {visibility === 'publico' && (
+            <ThemedView type="backgroundElement" style={styles.openBox}>
+              <ThemedText type="smallBold">Rolê aberto para fazer amizade</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                Motociclistas de cidades vizinhas veem seu rolê no feed, mesmo sem te conhecer, e pedem para ir junto.
+              </ThemedText>
+              <View style={styles.switchRow}>
+                <ThemedText style={{ flex: 1 }}>Eu aprovo quem pedir para ir</ThemedText>
+                <Switch value={requireApproval} onValueChange={setRequireApproval} trackColor={{ true: Accent }} />
+              </View>
+            </ThemedView>
+          )}
+
           <ErrorText>{error}</ErrorText>
           <Button label="Criar evento e convidar" onPress={submit} busy={busy} />
         </ScrollView>
@@ -166,6 +182,8 @@ export default function NewEventScreen() {
 
 const styles = StyleSheet.create({
   body: { padding: 16, gap: 10 },
+  openBox: { borderRadius: 14, padding: 12, gap: 6 },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   route: {
     borderRadius: 16,
     padding: 10,

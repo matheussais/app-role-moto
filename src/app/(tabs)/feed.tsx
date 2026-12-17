@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { OpenRidesNearby } from '@/components/open-rides';
 import { PostCard } from '@/components/post-card';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -24,6 +25,10 @@ export default function FeedScreen() {
             <View style={{ gap: 10, marginBottom: 8 }}>
               <ThemedText type="subtitle">Feed</ThemedText>
               <Button label="Publicar um rolê" onPress={() => router.push('/publicar')} />
+              <OpenRidesNearby />
+              <ThemedText type="smallBold" style={{ marginTop: 4 }}>
+                Publicações
+              </ThemedText>
             </View>
           }
           renderItem={({ item }) => <PostCard post={item} />}

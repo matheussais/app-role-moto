@@ -74,6 +74,34 @@ export const SAMPLE_RIDERS: Rider[] = [
     color: '#65a30d',
     bike: 'Suzuki V-Strom 650 2021',
   },
+  // Motociclistas que você ainda não conhece (aparecem nos rolês abertos).
+  {
+    id: 'th',
+    name: 'Thiago',
+    initials: 'TH',
+    color: '#9333ea',
+    bike: 'Honda NC 750X 2022',
+    city: 'Caçapava',
+    ridesCount: 14,
+  },
+  {
+    id: 'pa',
+    name: 'Paulo',
+    initials: 'PA',
+    color: '#0f766e',
+    bike: 'Yamaha Fazer 250 2020',
+    city: 'Caçapava',
+    ridesCount: 3,
+  },
+  {
+    id: 'an',
+    name: 'Ana',
+    initials: 'AN',
+    color: '#be123c',
+    bike: 'Honda CB 300F 2024',
+    city: 'Jacareí',
+    ridesCount: 6,
+  },
 ];
 
 /** O grupo de exemplo do mapa ao vivo (os 4 últimos só aparecem nos eventos). */

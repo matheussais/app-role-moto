@@ -11,7 +11,8 @@ import { ME } from './sample-data';
 import { SAMPLE_FAMOUS_ROUTES } from './sample-routes';
 import { supabase } from './supabase';
 
-export type Rsvp = 'vou' | 'talvez' | 'nao_vou';
+/** `pedido`: pediu para ir num rolê aberto e espera o organizador aprovar. */
+export type Rsvp = 'vou' | 'talvez' | 'nao_vou' | 'pedido';
 
 export type RideEvent = {
   id: string;
@@ -28,8 +29,15 @@ export type RideEvent = {
   points: LatLng[];
   organizerId: string;
   organizerName: string;
-  /** Público aparece no calendário da região; convidados, só com o link. */
+  /**
+   * Aberto: qualquer motociclista perto vê no feed e no calendário, mesmo sem
+   * conhecer ninguém, e pede para ir. Convidados: só quem recebe o link.
+   */
   visibility: 'publico' | 'convidados';
+  /** Num rolê aberto, quem não é convidado precisa da aprovação do organizador. */
+  requireApproval: boolean;
+  /** Cidade de saída, mostrada para quem é de fora. */
+  city: string;
   /** Grupo ao vivo do evento: quem confirma entra nele. */
   groupId: string;
   inviteCode: string;
@@ -49,6 +57,8 @@ export type NewEvent = Pick<
   | 'curvesPerKm'
   | 'points'
   | 'visibility'
+  | 'requireApproval'
+  | 'city'
 >;
 
 const toPoints = (pts: [number, number][]) => pts.map(([latitude, longitude]) => ({ latitude, longitude }));
@@ -79,6 +89,8 @@ let events: RideEvent[] = [
     organizerId: ME.id,
     organizerName: ME.name,
     visibility: 'publico',
+    requireApproval: true,
+    city: 'São José dos Campos',
     groupId: 'grupo-ev-ubatuba',
     inviteCode: 'UBA7RX',
     rsvps: {
@@ -92,6 +104,8 @@ let events: RideEvent[] = [
       gu: 'vou',
       fe: 'vou',
       ja: 'vou',
+      pa: 'pedido',
+      an: 'pedido',
     },
   },
   {
@@ -108,7 +122,9 @@ let events: RideEvent[] = [
     points: toPoints(sp50.points),
     organizerId: 'ju',
     organizerName: 'Juliana',
-    visibility: 'publico',
+    visibility: 'convidados',
+    requireApproval: false,
+    city: 'São José dos Campos',
     groupId: 'grupo-ev-sp50',
     inviteCode: 'SP50JU',
     rsvps: { ju: 'vou', ra: 'vou', bi: 'talvez', du: 'nao_vou' },
@@ -127,11 +143,41 @@ let events: RideEvent[] = [
     organizerId: 'gu',
     organizerName: 'Gui',
     visibility: 'publico',
+    requireApproval: false,
+    city: 'São José dos Campos',
     groupId: 'grupo-ev-encontro',
     inviteCode: 'TBT9GU',
     rsvps: { gu: 'vou', fe: 'vou', ca: 'talvez' },
   },
 ];
+
+// Rolê aberto de alguém que você não conhece, saindo de Caçapava.
+events.push({
+  id: 'ev-cacapava',
+  title: 'Café da manhã em Monteiro Lobato',
+  description:
+    'Vou sozinho e queria companhia. Ritmo tranquilo, parada pra café colonial. Qualquer moto, quem estiver começando é bem-vindo!',
+  startsAt: daysFromNow(1, 8),
+  meetingPlace: 'Praça da Bandeira, Caçapava',
+  from: 'Caçapava',
+  to: 'Monteiro Lobato',
+  distanceKm: 52,
+  durationMin: 70,
+  curvesPerKm: 210,
+  points: toPoints(sp50.points.slice(0, 120)).map((p) => ({
+    latitude: p.latitude + 0.07,
+    longitude: p.longitude + 0.18,
+  })),
+  organizerId: 'th',
+  organizerName: 'Thiago',
+  visibility: 'publico',
+  requireApproval: true,
+  city: 'Caçapava',
+  groupId: 'grupo-ev-cacapava',
+  inviteCode: 'CAF3TH',
+  rsvps: { th: 'vou', an: 'vou' },
+});
+events.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
 
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
@@ -152,6 +198,36 @@ export function useEvents() {
 export function useEvent(id: string | undefined) {
   const all = useEvents();
   return all.find((e) => e.id === id);
+}
+
+/** Onde você está agora. TODO: usar a última posição do GPS (expo-location). */
+export const MY_LOCATION: LatLng = { latitude: -23.1791, longitude: -45.8869 };
+
+function kmBetween(a: LatLng, b: LatLng) {
+  const r = (d: number) => (d * Math.PI) / 180;
+  const h =
+    Math.sin(r(b.latitude - a.latitude) / 2) ** 2 +
+    Math.cos(r(a.latitude)) * Math.cos(r(b.latitude)) * Math.sin(r(b.longitude - a.longitude) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+
+/** Distância de você até a saída do rolê. */
+export function kmToStart(e: RideEvent, from: LatLng = MY_LOCATION) {
+  return e.points.length ? kmBetween(from, e.points[0]) : Infinity;
+}
+
+/** Rolês abertos que saem perto de você, mesmo de quem você não conhece. */
+export function openEventsNearby(list: RideEvent[], radiusKm = 60, now = Date.now()) {
+  return list
+    .filter((e) => e.visibility === 'publico' && new Date(e.startsAt).getTime() > now - 3_600_000)
+    .filter((e) => kmToStart(e) <= radiusKm)
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+}
+
+export function pendingRequests(e: RideEvent) {
+  return Object.entries(e.rsvps)
+    .filter(([, v]) => v === 'pedido')
+    .map(([k]) => k);
 }
 
 export function going(e: RideEvent) {
@@ -184,6 +260,8 @@ export async function createEvent(input: NewEvent): Promise<RideEvent> {
       p_curves_per_km: input.curvesPerKm ?? null,
       p_route: input.points,
       p_visibility: input.visibility,
+      p_require_approval: input.requireApproval,
+      p_city: input.city,
     });
     if (error) throw new Error(error.message);
     const row = data as { id: string; group_id: string; invite_code: string };
@@ -216,15 +294,38 @@ export async function createEvent(input: NewEvent): Promise<RideEvent> {
 }
 
 /** Responde ao convite. "Vou" coloca a pessoa no grupo ao vivo do evento (no banco, por gatilho). */
-export async function answerEvent(eventId: string, status: Rsvp) {
+export async function answerEvent(eventId: string, status: Rsvp): Promise<Rsvp> {
+  const ev = events.find((e) => e.id === eventId);
+  // Em rolê aberto com aprovação, quem não foi convidado "pede para ir".
+  const needsOk = ev && ev.requireApproval && ev.organizerId !== ME.id && ev.rsvps[ME.id] !== 'vou';
+  let final: Rsvp = status === 'vou' && needsOk ? 'pedido' : status;
   if (supabase) {
-    const { error } = await supabase.rpc('answer_event', {
+    const { data, error } = await supabase.rpc('answer_event', { p_event_id: eventId, p_status: status });
+    if (error) throw new Error(error.message);
+    if (typeof data === 'string') final = data as Rsvp;
+  }
+  events = events.map((e) => (e.id === eventId ? { ...e, rsvps: { ...e.rsvps, [ME.id]: final } } : e));
+  emit();
+  return final;
+}
+
+/** O organizador aceita ou recusa quem pediu para ir. Aceito entra no grupo ao vivo. */
+export async function decideRequest(eventId: string, userId: string, accept: boolean) {
+  if (supabase) {
+    const { error } = await supabase.rpc('decide_event_request', {
       p_event_id: eventId,
-      p_status: status,
+      p_user_id: userId,
+      p_accept: accept,
     });
     if (error) throw new Error(error.message);
   }
-  events = events.map((e) => (e.id === eventId ? { ...e, rsvps: { ...e.rsvps, [ME.id]: status } } : e));
+  events = events.map((e) => {
+    if (e.id !== eventId) return e;
+    const rsvps = { ...e.rsvps };
+    if (accept) rsvps[userId] = 'vou';
+    else delete rsvps[userId];
+    return { ...e, rsvps };
+  });
   emit();
 }
 
