@@ -44,6 +44,20 @@ A duração de cada cena em cada vídeo fica em `src/video.tsx`. As cenas se aju
 - `src/components/`: celular, mapa da rota, logo, ícones e peças de interface.
 - `src/theme.ts`: cores, fontes e a área segura do Instagram (o texto fica fora das faixas que o Reels cobre).
 
-## Som
+## Áudio
 
-O vídeo sai sem áudio, porque música e narração precisam de licença. Para colocar, salve o arquivo em `public/` e use `<Audio src={staticFile('musica.mp3')} />` dentro de `RottaVideo` em `src/video.tsx`.
+O vídeo tem narração e trilha de fundo, os dois gerados por código, sem nada licenciado:
+
+- **Narração**: voz sintética `faber` do [Piper](https://github.com/OHF-Voice/piper1-gpl), em português do Brasil e com licença CC0. A fala do rádio do comboio usa a voz `jeff` com efeito de rádio. O texto de cada cena fica em `scripts/narracao.json`.
+- **Trilha**: composta em Python (Mi menor, 104 batidas por minuto). Ela fica mais calma na cena da queda, abaixa sozinha enquanto alguém fala e fecha com uma pancada no logo.
+
+Os arquivos prontos ficam em `public/audio/`. Para trocar o texto ou a voz e gerar de novo:
+
+```bash
+pip install piper-tts numpy
+# baixe pt_BR-faber-medium e pt_BR-jeff-medium (.onnx e .onnx.json) de
+# https://huggingface.co/rhasspy/piper-voices/tree/main/pt/pt_BR para scripts/vozes/
+python scripts/gerar-audio.py
+```
+
+Para usar uma voz gravada por uma pessoa, salve um arquivo por cena com o mesmo nome (`public/audio/cena-01.wav` até `cena-11.wav`, mais `radio.wav`) e ajuste as durações em `public/audio/duracoes.json`.

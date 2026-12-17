@@ -13,8 +13,8 @@ export function S07Radio({ d = BASE }: { d?: number }) {
   const k = d / BASE;
   const at = (f: number) => Math.round(f * k);
   const frame = useCurrentFrame();
-  const talking = frame >= at(18) && frame < at(100);
-  const msg = useIn(at(40), 16);
+  const talking = frame >= at(46) && frame < at(114);
+  const msg = useIn(at(52), 16);
   return (
     <SceneFade d={d}>
       <Backdrop />

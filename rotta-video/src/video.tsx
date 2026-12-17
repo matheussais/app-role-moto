@@ -1,5 +1,7 @@
 import React from 'react';
-import { AbsoluteFill, Series } from 'remotion';
+import { AbsoluteFill, Audio, interpolate, Sequence, Series, staticFile, useVideoConfig } from 'remotion';
+
+import DURACOES from '../public/audio/duracoes.json';
 
 import { C } from './theme';
 import { S01Chat } from './scenes/s01-chat';
@@ -68,16 +70,66 @@ export const CORTE_3: Cut = [
 
 export const seconds = (cut: Cut) => cut.reduce((s, [, sec]) => s + sec, 0);
 
+/** A narração de cada cena começa um pouco depois do corte, quando a tela já apareceu. */
+const VOZ_ATRASO = 6;
+/** Fala do rádio na cena 7 (em quadros, na duração padrão de 4 s). */
+const RADIO_EM = 48;
+
+/** Trechos (em quadros) em que alguém está falando, para baixar a música. */
+function falas(cut: Cut) {
+  const trechos: [number, number][] = [];
+  let ini = 0;
+  for (const [n, sec] of cut) {
+    const d = sec * 30;
+    const voz = DURACOES[`cena-${String(n).padStart(2, '0')}` as keyof typeof DURACOES];
+    trechos.push([ini + VOZ_ATRASO, ini + VOZ_ATRASO + voz * 30]);
+    if (n === 7) {
+      const r = ini + Math.round((RADIO_EM * d) / 120);
+      trechos.push([r, r + DURACOES.radio * 30]);
+    }
+    ini += d;
+  }
+  return trechos;
+}
+
+function Trilha({ cut }: { cut: Cut }) {
+  const { durationInFrames } = useVideoConfig();
+  const trechos = falas(cut);
+  const src = staticFile(durationInFrames > 600 ? 'audio/trilha-60s.wav' : 'audio/trilha-15s.wav');
+  const logo = durationInFrames - 90;
+  return (
+    <Audio
+      src={src}
+      volume={(f) => {
+        if (f >= logo) return 0.9; // pancada final do logo bem presente
+        const falando = trechos.some(([a, b]) => f >= a - 4 && f <= b + 4);
+        const base = falando ? 0.22 : 0.55;
+        return base * interpolate(f, [0, 15], [0, 1], { extrapolateRight: 'clamp' });
+      }}
+    />
+  );
+}
+
 export function RottaVideo({ cut }: { cut: Cut }) {
   return (
     <AbsoluteFill style={{ background: C.ink }}>
+      <Trilha cut={cut} />
       <Series>
         {cut.map(([n, sec], i) => {
           const Scene = SCENES[n];
           const d = sec * 30;
+          const nn = String(n).padStart(2, '0');
           return (
             <Series.Sequence key={`${n}-${i}`} durationInFrames={d} name={`Cena ${n}`}>
               <Scene d={d} />
+              <Sequence from={VOZ_ATRASO} name="Narração" layout="none">
+                <Audio src={staticFile(`audio/cena-${nn}.wav`)} />
+              </Sequence>
+              {n === 7 && (
+                <Sequence from={Math.round((RADIO_EM * d) / 120)} name="Rádio" layout="none">
+                  <Audio src={staticFile('audio/radio.wav')} />
+                </Sequence>
+              )}
             </Series.Sequence>
           );
         })}
