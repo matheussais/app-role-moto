@@ -1,3 +1,4 @@
+import { Link } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -30,6 +31,11 @@ export default function GroupLiveScreen() {
         <ThemedText type="small" themeColor="textSecondary">
           {riders.length} pilotos · localização ao vivo
         </ThemedText>
+        <Link href="/grupos" style={styles.groupsLink}>
+          <ThemedText type="smallBold" style={{ color: Accent }}>
+            Meus grupos e convites
+          </ThemedText>
+        </Link>
       </SafeAreaView>
 
       <View style={{ flex: 1 }}>
@@ -82,6 +88,7 @@ export default function GroupLiveScreen() {
 
 const styles = StyleSheet.create({
   header: { paddingHorizontal: 16, paddingBottom: 8 },
+  groupsLink: { paddingVertical: 8 },
   alert: {
     position: 'absolute',
     top: 12,

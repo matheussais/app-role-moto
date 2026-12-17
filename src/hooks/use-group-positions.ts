@@ -12,6 +12,8 @@ type Row = {
   updated_at: string;
 };
 
+const DEMO_START = 0.2;
+
 const toPosition = (r: Row): LivePosition => ({
   userId: r.user_id,
   latitude: r.latitude,
@@ -26,14 +28,15 @@ const toPosition = (r: Row): LivePosition => ({
  * então a assinatura em tempo real já chega filtrada.
  */
 export function useGroupPositions(groupId: string, memberIds: string[]) {
-  const [positions, setPositions] = useState<LivePosition[]>([]);
+  const [positions, setPositions] = useState<LivePosition[]>(() =>
+    supabase ? [] : sampleLivePositions(DEMO_START),
+  );
   const membersKey = memberIds.join(',');
 
   useEffect(() => {
     if (!supabase) {
       // Modo demonstração: o grupo anda pela Estrada da Graciosa.
-      let progress = 0.2;
-      setPositions(sampleLivePositions(progress));
+      let progress = DEMO_START;
       const id = setInterval(() => {
         progress = Math.min(0.95, progress + 0.004);
         setPositions(sampleLivePositions(progress));

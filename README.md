@@ -6,6 +6,8 @@ App para grupos de motociclistas que saem juntos. Cada pessoa cadastra a moto, o
 
 ## O que já existe
 
+- **Login por e-mail** (`src/app/login.tsx`): a pessoa digita o e-mail e recebe um código de 6 dígitos, sem senha.
+- **Grupos e convites** (`src/app/grupos/`, `src/app/entrar/[codigo].tsx`): criar grupo, convidar pelo WhatsApp com link e código, e entrar pelo link ou digitando o código. Quem abre o convite sem estar logado entra primeiro e volta para o convite.
 - **Grupo ao vivo** (`src/app/index.tsx`): mapa com um pino por moto, lista de pilotos e alerta de quem ficou a mais de 2 km do grupo.
 - **Feed** (`src/app/feed.tsx`): posts dos amigos e sugeridos, com distância, tempo, velocidade média e máxima. Sem ranking.
 - **Publicar** (`src/app/publicar.tsx`): escolher fotos e vídeos, marcar a galera, legenda e compartilhar.
@@ -21,6 +23,7 @@ Sem as variáveis do Supabase, o app roda em **modo demonstração** com dados d
 ```bash
 npm install
 npx expo start
+npx tsc --noEmit && npx eslint src   # checagens
 ```
 
 O mapa e a localização em segundo plano usam código nativo, então rode num build de desenvolvimento:
@@ -34,14 +37,17 @@ npx eas-cli@latest build --profile development
 ## Ligar ao Supabase
 
 1. Crie um projeto em supabase.com.
-2. Rode `supabase/migrations/0001_init.sql` no SQL Editor (ou `supabase db push` com a CLI).
+2. Rode os arquivos de `supabase/migrations/` em ordem no SQL Editor (ou `supabase db push` com a CLI).
 3. Copie `.env.example` para `.env` e preencha a URL e a chave anônima.
-4. No Android, o Google Maps precisa de uma chave da Google Cloud em `android.config.googleMaps.apiKey` no `app.json`.
+4. Em Authentication > Email Templates, troque o link do e-mail "Magic Link" pelo código: use `{{ .Token }}` no texto, para a pessoa receber os 6 dígitos.
+5. No Android, o Google Maps precisa de uma chave da Google Cloud em `android.config.googleMaps.apiKey` no `app.json`.
 
 ## Próximos passos
 
-- [ ] Login (Google, Apple, telefone) e cadastro da moto.
-- [ ] Criar grupo e entrar por link de convite.
+- [x] Login por e-mail com código.
+- [x] Criar grupo e entrar por link de convite.
+- [ ] Login com Google e Apple, e cadastro da moto.
+- [ ] Link de convite que abre a loja para quem ainda não tem o app (precisa de um site, por exemplo com links universais).
 - [ ] Ligar as telas ao Supabase no lugar dos dados de exemplo.
 - [ ] Começar e encerrar rolê, e montar o resumo a partir de `ride_points`.
 - [ ] Subir fotos e vídeos no Storage e criar o post.

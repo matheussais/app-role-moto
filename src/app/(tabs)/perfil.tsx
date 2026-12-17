@@ -5,6 +5,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar } from '@/components/avatar';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { Button } from '@/components/ui';
+import { useAuth } from '@/lib/auth';
 import { Accent } from '@/constants/theme';
 import { isSharingLocation, startSharingLocation, stopSharingLocation } from '@/lib/location-task';
 import { ME } from '@/lib/sample-data';
@@ -13,6 +15,7 @@ import { ME } from '@/lib/sample-data';
 export default function ProfileScreen() {
   const [sharing, setSharing] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const { email, signOut } = useAuth();
 
   useEffect(() => {
     if (Platform.OS !== 'web') isSharingLocation().then(setSharing).catch(() => {});
@@ -53,6 +56,18 @@ export default function ProfileScreen() {
           </View>
           {msg && <ThemedText type="small">{msg}</ThemedText>}
         </ThemedView>
+
+        <ThemedText type="small" themeColor="textSecondary">
+          Conectado como {email}
+        </ThemedText>
+        <Button
+          label="Sair"
+          variant="secondary"
+          onPress={async () => {
+            await stopSharingLocation();
+            await signOut();
+          }}
+        />
       </SafeAreaView>
     </ThemedView>
   );
