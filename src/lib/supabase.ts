@@ -18,5 +18,7 @@ export const supabase: SupabaseClient | null = isDemoMode
         autoRefreshToken: true,
         persistSession: true,
         detectSessionInUrl: false,
+        // Login pelo link do e-mail: o link volta para o app com ?code=… (ver src/app/entrar-email.tsx).
+        flowType: 'pkce',
       },
     });

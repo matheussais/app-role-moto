@@ -8,7 +8,7 @@ import { Button, ErrorText } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { joinGroupByCode, normalizeCode, savePendingInvite } from '@/lib/groups';
 
-/** Aberta pelo link do convite: rolemoto://entrar/ABC123 */
+/** Aberta pelo link do convite: rotta://entrar/ABC123 */
 export default function JoinScreen() {
   const { codigo = '' } = useLocalSearchParams<{ codigo: string }>();
   const code = normalizeCode(codigo);

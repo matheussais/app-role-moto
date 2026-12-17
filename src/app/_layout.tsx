@@ -115,6 +115,7 @@ function RootStack() {
       </Stack.Protected>
       {/* Aberta com ou sem login: sem login, guarda o convite e manda entrar. */}
       <Stack.Screen name="entrar/[codigo]" options={{ title: 'Convite' }} />
+      <Stack.Screen name="entrar-email" options={{ headerShown: false }} />
     </Stack>
   );
 }

@@ -50,10 +50,11 @@ npx eas-cli@latest build --profile development
 ## Ligar ao Supabase
 
 1. Crie um projeto em supabase.com.
-2. Rode os arquivos de `supabase/migrations/` em ordem no SQL Editor (ou `supabase db push` com a CLI).
-3. Copie `.env.example` para `.env` e preencha a URL e a chave anônima.
-4. Em Authentication > Email Templates, troque o link do e-mail "Magic Link" pelo código: use `{{ .Token }}` no texto, para a pessoa receber os 6 dígitos.
-5. No Android, o Google Maps precisa de uma chave da Google Cloud em `android.config.googleMaps.apiKey` no `app.json`.
+2. Rode `docs/rotta-banco-completo.sql` no SQL Editor (é a junção de `supabase/migrations/`, em ordem).
+3. Copie `.env.example` para `.env` e preencha a URL e a publishable key. Para os builds da EAS, os mesmos valores ficam em `eas.json`.
+4. Em Authentication > URL Configuration, adicione `rotta://**` em Redirect URLs. O login usa o link do e-mail padrão (PKCE), que abre `rotta://entrar-email?code=…`.
+5. Opcional: com SMTP próprio, os modelos de e-mail ficam editáveis. Pondo `{{ .Token }}` no "Magic link", a pessoa também recebe um código de 6 dígitos, que a tela de login aceita.
+6. No Android, o Google Maps precisa de uma chave da Google Cloud em `android.config.googleMaps.apiKey` no `app.json`.
 
 ## Serviços externos
 

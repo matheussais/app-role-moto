@@ -1,15 +1,15 @@
 {
   "expo": {
     "name": "Rotta",
-    "slug": "app-role-moto",
+    "slug": "rotta",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "rolemoto",
+    "scheme": "rotta",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/images/icon.png",
-      "bundleIdentifier": "com.rolemoto.app"
+      "bundleIdentifier": "com.matheussais.rotta"
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +19,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.rolemoto.app"
+      "package": "com.matheussais.rotta"
     },
     "web": {
       "output": "server",

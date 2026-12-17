@@ -15,7 +15,10 @@ import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { isDemoMode } from '@/lib/supabase';
 
-/** Entrar com e-mail: a pessoa recebe um código de 6 dígitos, sem senha. */
+/**
+ * Entrar com e-mail, sem senha. A pessoa recebe um link (padrão do Supabase grátis)
+ * que abre o app já logado; quando houver SMTP próprio, o e-mail também traz um código de 6 dígitos.
+ */
 export default function LoginScreen() {
   const { sendCode, verifyCode } = useAuth();
   const theme = useTheme();
@@ -67,7 +70,7 @@ export default function LoginScreen() {
               <>
                 <ThemedText style={styles.sheetTitle}>Entrar ou criar conta</ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
-                  Sem senha: mandamos um código de 6 números para o seu e-mail.
+                  Sem senha: mandamos um link de acesso para o seu e-mail.
                 </ThemedText>
                 <Field
                   value={email}
@@ -80,7 +83,7 @@ export default function LoginScreen() {
                   accessibilityLabel="E-mail"
                 />
                 <Button
-                  label="Receber código"
+                  label="Receber link"
                   icon="email-fast-outline"
                   busy={busy}
                   disabled={!validEmail}
@@ -94,9 +97,11 @@ export default function LoginScreen() {
               </>
             ) : (
               <>
-                <ThemedText style={styles.sheetTitle}>Digite o código</ThemedText>
+                <ThemedText style={styles.sheetTitle}>Confira seu e-mail</ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
-                  Mandamos para <ThemedText type="smallBold">{email.trim()}</ThemedText>.
+                  Mandamos um link para <ThemedText type="smallBold">{email.trim()}</ThemedText>. Abra o e-mail neste
+                  celular e toque no link: o {Brand.name} abre já com você dentro. Se o e-mail trouxer um código, digite
+                  abaixo.
                   {isDemoMode ? ' (Modo demonstração: digite quaisquer 6 números.)' : ''}
                 </ThemedText>
                 <Field

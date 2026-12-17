@@ -1,6 +1,8 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
+import * as Linking from 'expo-linking';
+
 import { isDemoMode, supabase } from './supabase';
 
 type AuthState = {
@@ -13,6 +15,8 @@ type AuthState = {
   sendCode: (email: string) => Promise<void>;
   /** Confere o código e entra. */
   verifyCode: (email: string, code: string) => Promise<void>;
+  /** Termina o login quando a pessoa toca no link do e-mail. */
+  finishEmailLink: (code: string) => Promise<void>;
   signOut: () => Promise<void>;
 };
 
@@ -40,7 +44,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     email: isDemoMode ? demoEmail : (session?.user.email ?? null),
     async sendCode(email) {
       if (!supabase) return;
-      const { error } = await supabase.auth.signInWithOtp({ email: email.trim().toLowerCase() });
+      const { error } = await supabase.auth.signInWithOtp({
+        email: email.trim().toLowerCase(),
+        // O e-mail padrão do Supabase (plano grátis) manda um link. Ele abre o app nesta tela.
+        options: { emailRedirectTo: Linking.createURL('/entrar-email') },
+      });
       if (error) throw new Error(translateError(error.message));
     },
     async verifyCode(email, code) {
@@ -55,6 +63,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         token: code.trim(),
         type: 'email',
       });
+      if (error) throw new Error(translateError(error.message));
+    },
+    async finishEmailLink(code) {
+      if (!supabase) return;
+      const { error } = await supabase.auth.exchangeCodeForSession(code);
       if (error) throw new Error(translateError(error.message));
     },
     async signOut() {
@@ -73,7 +86,9 @@ export function useAuth() {
 }
 
 function translateError(msg: string) {
-  if (/expired|invalid/i.test(msg)) return 'Código inválido ou vencido. Peça outro.';
+  if (/code verifier|both auth code/i.test(msg))
+    return 'Abra o link no mesmo celular em que você pediu para entrar, ou peça outro.';
+  if (/expired|invalid/i.test(msg)) return 'Link ou código inválido ou vencido. Peça outro.';
   if (/rate limit|too many/i.test(msg)) return 'Muitas tentativas. Espere um minuto e tente de novo.';
   return msg;
 }
