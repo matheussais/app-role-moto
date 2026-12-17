@@ -17,7 +17,7 @@ export function S04Ready({ d = BASE }: { d?: number }) {
   return (
     <SceneFade d={d}>
       <Backdrop />
-      <Caption text="Todo mundo pronto pra sair" />
+      <Caption text="Todo mundo pronto? *Partiu!*" />
       <Phone>
         <ScreenTitle kicker={RIDE.date} title="Ponto de encontro" />
         <div style={{ padding: '0 32px', display: 'flex', flexDirection: 'column', gap: 16 }}>

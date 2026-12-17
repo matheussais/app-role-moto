@@ -36,7 +36,7 @@ export function S05Live({ d = BASE }: { d?: number }) {
   return (
     <SceneFade d={d}>
       <Backdrop />
-      <Caption text="Todo mundo no mapa, ao vivo" />
+      <Caption text="A galera inteira no mapa. *Ao vivo.*" />
       <Phone>
         <RouteMap width={SCREEN_W} height={SCREEN_H} draw={1} zoom={3.4} focus={lead - 0.025} riders={groupAt(lead, 0.009)} avatarSize={70} />
         <LiveHeader />

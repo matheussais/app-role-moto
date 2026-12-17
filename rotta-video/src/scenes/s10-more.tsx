@@ -1,7 +1,7 @@
 import React from 'react';
 import { interpolate, Sequence, useCurrentFrame } from 'remotion';
 
-import { Backdrop, Caption, Card, Phone, SceneFade, ScreenTitle, clamp } from '../components/ui';
+import { Backdrop, Caption, Card, Phone, SceneFade, ScreenTitle, clamp, Sfx } from '../components/ui';
 import { Icon } from '../components/icon';
 import { C, F } from '../theme';
 
@@ -132,6 +132,7 @@ export function S10More({ d = BASE }: { d?: number }) {
       <Phone>
         {SCREENS.map((s, n) => (
           <Sequence key={s.label} from={n * each} durationInFrames={n === SCREENS.length - 1 ? d - n * each : each} layout="none">
+            {n > 0 && <Sfx name="whoosh" at={0} volume={0.45} />}
             <Flip each={each}>
               <s.C />
             </Flip>

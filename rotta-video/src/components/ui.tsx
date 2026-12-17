@@ -1,7 +1,9 @@
 import React from 'react';
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AbsoluteFill, Audio, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { createContext, useContext } from 'react';
 
 import { C, F, H, SAFE, W } from '../theme';
+import { TT } from './logo';
 import type { Rider } from '../data';
 
 export const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
@@ -13,47 +15,98 @@ export function useIn(delay = 0, damping = 200) {
   return spring({ frame: frame - delay, fps, config: { damping } });
 }
 
-/** Fundo do vídeo: asfalto escuro com um brilho laranja suave. */
+/** Batida da trilha (124 bpm) em quadros, para o fundo pulsar no ritmo. */
+export const BEAT = (30 * 60) / 124;
+
+/** Fundo do vídeo: asfalto escuro, faixas de velocidade e um brilho laranja que pulsa na batida. */
 export function Backdrop({ glow = 0.35 }: { glow?: number }) {
+  const frame = useCurrentFrame();
+  const pulse = Math.exp(-((frame % BEAT) / BEAT) * 5);
+  const g = glow * (0.75 + pulse * 0.45);
   return (
-    <AbsoluteFill
-      style={{
-        background: `radial-gradient(120% 70% at 50% 85%, rgba(255,106,19,${glow}) 0%, rgba(255,106,19,0) 55%), ${C.ink}`,
-      }}
-    />
+    <AbsoluteFill style={{ background: C.ink, overflow: 'hidden' }}>
+      <AbsoluteFill
+        style={{
+          background: `radial-gradient(120% 70% at 50% 85%, rgba(255,106,19,${g}) 0%, rgba(255,106,19,0) 55%)`,
+        }}
+      />
+      <svg width={W} height={H} style={{ position: 'absolute', inset: 0, opacity: 0.12 }}>
+        {Array.from({ length: 7 }, (_, i) => {
+          const y = ((i * 330 + frame * 26) % (H + 400)) - 200;
+          return <rect key={i} x={i % 2 ? 40 : W - 160} y={y} width={12} height={140 + (i % 3) * 60} rx={6} fill={C.orange} transform={`rotate(18 ${W / 2} ${H / 2})`} />;
+        })}
+      </svg>
+    </AbsoluteFill>
   );
 }
 
-/** Texto grande na área segura do topo, para quem assiste sem som. */
-export function Caption({ text, sub, delay = 4 }: { text: string; sub?: string; delay?: number }) {
-  const p = useIn(delay);
+/** Toca um efeito sonoro de public/audio/sfx no quadro `at`. */
+export function Sfx({ name, at, volume = 0.8 }: { name: string; at: number; volume?: number }) {
   return (
-    <div
-      style={{
-        position: 'absolute',
-        top: SAFE.top + 20,
-        left: SAFE.side,
-        right: SAFE.side + 40,
-        opacity: p,
-        transform: `translateY(${(1 - p) * 30}px)`,
-      }}>
-      <div
-        style={{
-          fontFamily: F.display,
-          fontWeight: 800,
-          fontStyle: 'italic',
-          fontSize: 92,
-          lineHeight: 0.98,
-          color: '#fff',
-          letterSpacing: -0.5,
-          textWrap: 'balance',
-        }}>
-        {text}
+    <Sequence from={Math.max(0, Math.round(at))} layout="none" name={`som: ${name}`}>
+      <Audio src={staticFile(`audio/sfx/${name}.wav`)} volume={volume} />
+    </Sequence>
+  );
+}
+
+/** Logo do app no canto, presente em quase todo o vídeo. */
+export function Watermark() {
+  return (
+    <div style={{ position: 'absolute', top: SAFE.top + 18, right: SAFE.side, display: 'flex', alignItems: 'center', gap: 12, zIndex: 80 }}>
+      <div style={{ width: 92, height: 92, borderRadius: 24, background: C.orange, display: 'grid', placeItems: 'center', boxShadow: '0 10px 30px rgba(255,106,19,.45)' }}>
+        <TT height={50} fill={C.ink} dash={C.orange} />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Texto grande na área segura do topo, para quem assiste sem som.
+ * As palavras entram uma a uma, com impacto; palavras entre *asteriscos* ficam em laranja.
+ */
+export function Caption({ text, sub, delay = 3 }: { text: string; sub?: string; delay?: number }) {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  let destaque = false;
+  const palavras = text.split(' ').map((w) => {
+    const ini = w.startsWith('*');
+    if (ini) destaque = true;
+    const item = { w: w.replace(/\*/g, ''), hi: destaque };
+    if (w.endsWith('*') || w.endsWith('*.') || w.endsWith('*!') || w.endsWith('*?')) destaque = false;
+    return item;
+  });
+  const barra = spring({ frame: frame - delay - palavras.length * 2, fps, config: { damping: 200 } });
+  const p = spring({ frame: frame - delay - palavras.length * 2 - 4, fps, config: { damping: 200 } });
+  return (
+    <div style={{ position: 'absolute', top: SAFE.top + 20, left: SAFE.side, right: SAFE.side + 130 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0 22px' }}>
+        {palavras.map(({ w, hi }, i) => {
+          const s2 = spring({ frame: frame - delay - i * 2, fps, config: { damping: 11, stiffness: 180, mass: 0.6 } });
+          return (
+            <span
+              key={i}
+              style={{
+                fontFamily: F.display,
+                fontWeight: 800,
+                fontStyle: 'italic',
+                fontSize: 96,
+                lineHeight: 1,
+                color: hi ? C.orange : '#fff',
+                display: 'inline-block',
+                opacity: Math.min(1, s2 * 2),
+                transform: `scale(${interpolate(s2, [0, 1], [2.2, 1])}) translateY(${(1 - s2) * -20}px)`,
+                transformOrigin: '50% 60%',
+                textShadow: '0 6px 24px rgba(0,0,0,.5)',
+              }}>
+              {w}
+            </span>
+          );
+        })}
       </div>
       {sub && (
-        <div style={{ fontFamily: F.body, fontWeight: 600, fontSize: 38, color: C.muted, marginTop: 14 }}>{sub}</div>
+        <div style={{ fontFamily: F.body, fontWeight: 600, fontSize: 38, color: C.muted, marginTop: 14, opacity: p }}>{sub}</div>
       )}
-      <div style={{ width: 120 * p, height: 10, background: C.orange, borderRadius: 5, marginTop: 22 }} />
+      <div style={{ width: 140 * barra, height: 10, background: C.orange, borderRadius: 5, marginTop: 20 }} />
     </div>
   );
 }
@@ -78,20 +131,23 @@ export function Phone({
   tilt?: number;
 }) {
   const p = useIn(delay);
+  const frame = useCurrentFrame();
+  const ry = Math.sin(frame / 38) * 6;
+  const rx = Math.cos(frame / 45) * 3;
   return (
     <div
       style={{
         position: 'absolute',
         left: (W - PHONE_W) / 2,
-        top: top + (1 - p) * 140,
+        top: top + (1 - p) * 140 + Math.sin(frame / 25) * 8,
         width: PHONE_W,
         height: PHONE_H,
         borderRadius: 96,
         background: '#050506',
         padding: 18,
         opacity: p,
-        transform: `rotate(${tilt}deg)`,
-        boxShadow: '0 60px 120px rgba(0,0,0,.55), 0 0 0 3px #2a2d33',
+        transform: `perspective(2200px) rotateY(${ry}deg) rotateX(${rx}deg) rotate(${tilt}deg)`,
+        boxShadow: '0 60px 120px rgba(0,0,0,.55), 0 0 0 3px #2a2d33, 0 0 80px rgba(255,106,19,.18)',
       }}>
       <div
         style={{
@@ -210,6 +266,15 @@ export function Button({ label, pressed = 0, color = C.orange, style }: { label:
 
 /** Dedo tocando a tela: círculo que aparece e encolhe no quadro `at`. */
 export function Tap({ x, y, at }: { x: number; y: number; at: number }) {
+  return (
+    <>
+      <Sfx name="clique" at={at} volume={0.9} />
+      <TapDot x={x} y={y} at={at} />
+    </>
+  );
+}
+
+function TapDot({ x, y, at }: { x: number; y: number; at: number }) {
   const frame = useCurrentFrame();
   const t = frame - at;
   if (t < -8 || t > 14) return null;
@@ -240,14 +305,18 @@ export function Banner({
   delay,
   color = C.card,
   top = 88,
+  sound = 'ding',
 }: {
   children: React.ReactNode;
   delay: number;
   color?: string;
   top?: number;
+  sound?: string;
 }) {
   const p = useIn(delay, 16);
   return (
+    <>
+    <Sfx name={sound} at={delay} />
     <div
       style={{
         position: 'absolute',
@@ -263,12 +332,34 @@ export function Banner({
       }}>
       {children}
     </div>
+    </>
   );
 }
 
-/** Esmaece a cena no começo e no fim. */
+export type Entrada = 'zoom' | 'esquerda' | 'direita' | 'cima' | 'giro';
+/** Tipo de entrada da cena atual (definido em src/video.tsx). */
+export const EntradaContext = createContext<Entrada>('zoom');
+
+/**
+ * Transição da cena: entra com um efeito (zoom, chicote para o lado, giro) com desfoque de
+ * movimento e sai com um zoom rápido. O flash e o whoosh do corte ficam em src/video.tsx.
+ */
 export function SceneFade({ d, children }: { d: number; children: React.ReactNode }) {
   const frame = useCurrentFrame();
-  const o = interpolate(frame, [0, 6, d - 6, d], [0, 1, 1, 0], clamp);
-  return <AbsoluteFill style={{ opacity: o, width: W, height: H }}>{children}</AbsoluteFill>;
+  const tipo = useContext(EntradaContext);
+  const e = interpolate(frame, [0, 9], [0, 1], { ...clamp, easing: (t) => 1 - (1 - t) ** 3 });
+  const s = interpolate(frame, [d - 6, d], [0, 1], clamp);
+  const blur = (1 - e) * 26 + s * 18;
+  let transform = '';
+  if (tipo === 'zoom') transform = `scale(${1.35 - 0.35 * e})`;
+  if (tipo === 'esquerda') transform = `translateX(${(1 - e) * W}px) skewX(${(1 - e) * -12}deg)`;
+  if (tipo === 'direita') transform = `translateX(${(e - 1) * W}px) skewX(${(1 - e) * 12}deg)`;
+  if (tipo === 'cima') transform = `translateY(${(1 - e) * H * 0.6}px)`;
+  if (tipo === 'giro') transform = `rotate(${(1 - e) * -14}deg) scale(${1.4 - 0.4 * e})`;
+  transform += ` scale(${1 + s * 0.12})`;
+  return (
+    <AbsoluteFill style={{ width: W, height: H, overflow: 'hidden', filter: blur > 0.3 ? `blur(${blur}px)` : undefined, opacity: 1 - s * 0.6 }}>
+      <AbsoluteFill style={{ transform }}>{children}</AbsoluteFill>
+    </AbsoluteFill>
+  );
 }

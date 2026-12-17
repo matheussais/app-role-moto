@@ -28,7 +28,7 @@ export function S06Behind({ d = BASE }: { d?: number }) {
   return (
     <SceneFade d={d}>
       <Backdrop />
-      <Caption text="Ficou pra trás? O grupo fica sabendo." />
+      <Caption text="Ficou pra trás? O Rotta *avisa.*" />
       <Phone>
         <RouteMap
           width={SCREEN_W}
@@ -41,7 +41,7 @@ export function S06Behind({ d = BASE }: { d?: number }) {
         />
         <LiveHeader />
         {!regrouped && frame >= at(50) && (
-          <Banner delay={at(50)} top={250} color="#2B2216">
+          <Banner delay={at(50)} top={250} color="#2B2216" sound="alerta">
             <div style={{ display: 'flex', gap: 18, alignItems: 'center' }}>
               <Avatar rider={RIDERS[5]} size={64} ring={C.warning} />
               <div style={{ flex: 1 }}>
@@ -62,7 +62,7 @@ export function S06Behind({ d = BASE }: { d?: number }) {
         )}
         <Tap x={160} y={400} at={at(80)} />
         {regrouped && (
-          <Banner delay={at(172)} top={250} color="#12301F">
+          <Banner delay={at(172)} top={250} color="#12301F" sound="sucesso">
             <div style={{ display: 'flex', gap: 18, alignItems: 'center' }}>
               <Icon name="users" size={44} color={C.success} />
               <div>

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Composition, Folder } from 'remotion';
 
-import { CORTE_1, CORTE_2, CORTE_3, PRINCIPAL, RottaVideo, SCENES, seconds, type Cut } from './video';
+import { CORTE_1, CORTE_2, CORTE_3, PADRAO, PRINCIPAL, RottaVideo, SCENES, seconds, type Cut } from './video';
 import { FPS, H, W } from './theme';
 
 const videos: [id: string, cut: Cut][] = [
@@ -11,7 +11,7 @@ const videos: [id: string, cut: Cut][] = [
   ['Corte3RoleViraPost', CORTE_3],
 ];
 
-const DEFAULT_SECONDS: Record<number, number> = Object.fromEntries(PRINCIPAL.map(([n, s]) => [n, s]));
+const DEFAULT_SECONDS = PADRAO;
 
 export function RemotionRoot() {
   return (
@@ -28,7 +28,7 @@ export function RemotionRoot() {
             key={n}
             id={`Cena${n.padStart(2, '0')}`}
             component={RottaVideo}
-            defaultProps={{ cut: [[Number(n), DEFAULT_SECONDS[Number(n)]]] as Cut }}
+            defaultProps={{ cut: [[Number(n), DEFAULT_SECONDS[Number(n)], 'gancho-1']] as Cut }}
             durationInFrames={DEFAULT_SECONDS[Number(n)] * FPS}
             fps={FPS}
             width={W}

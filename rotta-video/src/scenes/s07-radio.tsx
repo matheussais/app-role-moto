@@ -18,7 +18,7 @@ export function S07Radio({ d = BASE }: { d?: number }) {
   return (
     <SceneFade d={d}>
       <Backdrop />
-      <Caption text="Rádio do comboio" sub="Fala com a galera sem parar a moto" />
+      <Caption text="Rádio do *comboio*" />
       <Phone>
         <ScreenTitle kicker={GROUP.name} title="Rádio do comboio" />
         <div style={{ padding: '0 32px' }}>

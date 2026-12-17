@@ -1,7 +1,7 @@
 import React from 'react';
 import { interpolate, useCurrentFrame } from 'remotion';
 
-import { Backdrop, Caption, Phone, SceneFade, Tap, clamp, useIn } from '../components/ui';
+import { Backdrop, Caption, Phone, SceneFade, Sfx, Tap, clamp, useIn } from '../components/ui';
 import { TT } from '../components/logo';
 import { C, F } from '../theme';
 import { GROUP, RIDERS } from '../data';
@@ -22,7 +22,7 @@ export function S01Chat({ d = BASE }: { d?: number }) {
   return (
     <SceneFade d={d}>
       <Backdrop glow={0.18} />
-      <Caption text="Todo rolê começa assim." />
+      <Caption text="Chega de grupo *bagunçado!*" />
       <Phone>
         <div style={{ position: 'absolute', inset: 0, background: '#111317' }} />
         <div style={{ position: 'absolute', top: 70, left: 0, right: 0, padding: '22px 32px', display: 'flex', gap: 18, alignItems: 'center', background: '#1A1C21' }}>
@@ -41,6 +41,10 @@ export function S01Chat({ d = BASE }: { d?: number }) {
         <Tap x={292} y={850} at={at(100)} />
         <Glow frame={frame} from={at(100)} />
       </Phone>
+      {[0, 1, 2, 3].map((i) => (
+        <Sfx key={i} name="pop" at={at(8 + i * 16)} volume={0.35} />
+      ))}
+      <Sfx name="pop" at={at(76)} volume={0.5} />
     </SceneFade>
   );
 }

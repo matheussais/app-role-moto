@@ -1,7 +1,7 @@
 import React from 'react';
 import { interpolate, useCurrentFrame } from 'remotion';
 
-import { Avatar, Backdrop, Button, Caption, Card, Phone, SceneFade, ScreenTitle, clamp, useIn } from '../components/ui';
+import { Avatar, Backdrop, Button, Caption, Card, Phone, SceneFade, ScreenTitle, Sfx, clamp, useIn } from '../components/ui';
 import { Icon } from '../components/icon';
 import { C, F } from '../theme';
 import { GROUP, RIDERS } from '../data';
@@ -17,7 +17,7 @@ export function S02Group({ d = BASE }: { d?: number }) {
   return (
     <SceneFade d={d}>
       <Backdrop />
-      <Caption text="Grupo pronto em segundos" />
+      <Caption text="Grupo pronto em *segundos*" />
       <Phone>
         <ScreenTitle kicker="Novo grupo" title={GROUP.name} />
         <div style={{ padding: '0 32px', display: 'flex', flexDirection: 'column', gap: 22 }}>
@@ -35,6 +35,9 @@ export function S02Group({ d = BASE }: { d?: number }) {
           ))}
         </div>
       </Phone>
+      {[1, 2, 3, 4, 5].map((i) => (
+        <Sfx key={i} name="pop" at={at(30 + (i - 1) * 15)} volume={0.4} />
+      ))}
     </SceneFade>
   );
 }

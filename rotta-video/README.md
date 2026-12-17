@@ -29,11 +29,11 @@ Na primeira vez, o Remotion baixa sozinho um Chrome para gerar os quadros. Para 
 
 | Composição | Duração | Cenas |
 | --- | --- | --- |
-| `Rotta60` | 60 s (1800 quadros) | 1 a 11 |
-| `Corte1NinguemFica` | 15 s (450 quadros) | 5, 6 e 11 |
-| `Corte2WhatsappEstrada` | 15 s | 1, 2, 3 e 11 |
-| `Corte3RoleViraPost` | 15 s | 9 e 11 |
-| `Cena01` a `Cena11` | cada cena sozinha | para ajustar no preview |
+| `Rotta60` | 60 s (1800 quadros) | gancho, 1 a 11 |
+| `Corte1NinguemFica` | 15 s (450 quadros) | gancho, 5, 6 e 11 |
+| `Corte2WhatsappEstrada` | 15 s | gancho, 1, 2, 3 e 11 |
+| `Corte3RoleViraPost` | 15 s | gancho, 9 e 11 |
+| `Cena00` a `Cena11` | cada cena sozinha | para ajustar no preview |
 
 A duração de cada cena em cada vídeo fica em `src/video.tsx`. As cenas se ajustam ao tempo que recebem, então dá para mudar os segundos ali sem mexer na animação.
 
@@ -46,18 +46,20 @@ A duração de cada cena em cada vídeo fica em `src/video.tsx`. As cenas se aju
 
 ## Áudio
 
-O vídeo tem narração e trilha de fundo, os dois gerados por código, sem nada licenciado:
+Comercial com narração animada, trilha e efeitos, tudo gerado por código, sem nada licenciado:
 
-- **Narração**: voz sintética `faber` do [Piper](https://github.com/OHF-Voice/piper1-gpl), em português do Brasil e com licença CC0. A fala do rádio do comboio usa a voz `jeff` com efeito de rádio. O texto de cada cena fica em `scripts/narracao.json`.
-- **Trilha**: composta em Python (Mi menor, 104 batidas por minuto). Ela fica mais calma na cena da queda, abaixa sozinha enquanto alguém fala e fecha com uma pancada no logo.
+- **Narração**: voz `pm_alex` (masculina, sotaque brasileiro) do [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), licença Apache 2.0. O rádio do comboio usa a voz `pm_santa` com efeito de rádio. O texto fica em `scripts/narracao.json`; o nome é escrito "Róta" para a voz pronunciar certo. Outras vozes para testar: `pm_santa` e `pf_dora` (feminina), em `LOCUTOR` no script.
+- **Gancho**: cada vídeo abre com uma pergunta em letras grandes (`gancho-1` a `gancho-3`) para prender quem está rolando o feed.
+- **Trilha**: eletrônica a 124 batidas por minuto, com drop aos 3 s, respiro na cena da queda e final no logo. Abaixa sozinha enquanto a voz fala.
+- **Efeitos**: whoosh nas transições, pop nas mensagens, clique nos toques, alerta, sucesso, notificação e câmera (`public/audio/sfx/`).
 
-Os arquivos prontos ficam em `public/audio/`. Para trocar o texto ou a voz e gerar de novo:
+Para trocar o texto ou a voz e gerar de novo:
 
 ```bash
-pip install piper-tts numpy
-# baixe pt_BR-faber-medium e pt_BR-jeff-medium (.onnx e .onnx.json) de
-# https://huggingface.co/rhasspy/piper-voices/tree/main/pt/pt_BR para scripts/vozes/
+pip install kokoro-onnx numpy
+# baixe kokoro-v1.0.onnx e voices-v1.0.bin de
+# https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 para scripts/vozes/
 python scripts/gerar-audio.py
 ```
 
-Para usar uma voz gravada por uma pessoa, salve um arquivo por cena com o mesmo nome (`public/audio/cena-01.wav` até `cena-11.wav`, mais `radio.wav`) e ajuste as durações em `public/audio/duracoes.json`.
+Para usar uma voz gravada por uma pessoa, salve um arquivo por fala com o mesmo nome (`public/audio/gancho-1.wav`, `cena-01.wav` até `cena-11.wav`, as versões `-curta`, mais `radio.wav`) e ajuste as durações em `public/audio/duracoes.json`.

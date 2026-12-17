@@ -20,7 +20,7 @@ export function S03Route({ d = BASE }: { d?: number }) {
   return (
     <SceneFade d={d}>
       <Backdrop />
-      <Caption text="Rota, encontro e o tempo na serra" />
+      <Caption text="Rota, encontro e *tempo na serra*" />
       <Phone>
         <RouteMap
           width={SCREEN_W}

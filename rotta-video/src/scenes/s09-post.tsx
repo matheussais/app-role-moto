@@ -1,7 +1,7 @@
 import React from 'react';
 import { interpolate, useCurrentFrame } from 'remotion';
 
-import { Avatar, Backdrop, Button, Caption, Phone, SceneFade, Tap, clamp, useIn } from '../components/ui';
+import { Avatar, Backdrop, Button, Caption, Phone, SceneFade, Sfx, Tap, clamp, useIn } from '../components/ui';
 import { Icon } from '../components/icon';
 import { Wordmark } from '../components/logo';
 import { C, F } from '../theme';
@@ -43,7 +43,7 @@ export function S09Post({ d = BASE }: { d?: number }) {
   return (
     <SceneFade d={d}>
       <Backdrop />
-      <Caption text="No final, o rolê vira história" />
+      <Caption text="O rolê vira *post*" />
       <Phone light>
         <div style={{ padding: '96px 30px 0', display: 'flex', flexDirection: 'column', gap: 18 }}>
           <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
@@ -102,6 +102,10 @@ export function S09Post({ d = BASE }: { d?: number }) {
         <Tap x={292} y={960} at={at(156)} />
         <Story p={story} />
       </Phone>
+      {[0, 1, 2].map((i) => (
+        <Sfx key={i} name="foto" at={at(70) + i * 6} volume={0.45} />
+      ))}
+      <Sfx name="whoosh" at={at(162)} volume={0.6} />
     </SceneFade>
   );
 }

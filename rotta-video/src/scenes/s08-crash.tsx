@@ -1,7 +1,7 @@
 import React from 'react';
 import { interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
 
-import { Backdrop, Button, Caption, Phone, SceneFade, Tap, clamp, useIn } from '../components/ui';
+import { Backdrop, Button, Caption, Phone, SceneFade, Sfx, Tap, clamp, useIn } from '../components/ui';
 import { Icon } from '../components/icon';
 import { TT } from '../components/logo';
 import { C, F } from '../theme';
@@ -22,7 +22,7 @@ export function S08Crash({ d = BASE }: { d?: number }) {
   return (
     <SceneFade d={d}>
       <Backdrop glow={0.12} />
-      <Caption text={swap < 0.5 ? 'Detecção de queda' : 'Quem você ama fica sabendo'} sub={swap < 0.5 ? 'Se algo acontecer, o Rotta avisa' : 'E fica tranquilo quando está tudo bem'} />
+      <Caption key={swap < 0.5 ? 'a' : 'b'} delay={swap < 0.5 ? 3 : Math.round(d * 0.55)} text={swap < 0.5 ? 'Rolou uma *queda?*' : 'Quem você ama *fica sabendo*'} />
       <div style={{ opacity: 1 - swap, transform: `translateX(${-swap * 900}px)` }}>
         <Phone>
           <div style={{ position: 'absolute', inset: 0, background: frame < cancelAt ? '#3A0E0B' : '#0F2A1B' }} />
@@ -63,6 +63,9 @@ export function S08Crash({ d = BASE }: { d?: number }) {
       <div style={{ opacity: swap, transform: `translateX(${(1 - swap) * 900}px)` }}>
         <MomPhone delay={at(118)} />
       </div>
+      <Sfx name="alerta" at={2} volume={0.5} />
+      <Sfx name="sucesso" at={cancelAt + 2} volume={0.6} />
+      <Sfx name="ding" at={at(122)} volume={0.6} />
     </SceneFade>
   );
 }
