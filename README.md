@@ -1,10 +1,12 @@
-# Rolê de Moto
+# Rotta
 
-App para grupos de motociclistas que saem juntos. Cada pessoa cadastra a moto, o grupo aparece no mapa ao vivo e, depois do rolê, dá para publicar o trajeto com fotos, vídeos e a galera marcada, e compartilhar no Instagram.
+App para grupos que saem juntos, com foco em motociclistas (também serve para trilha, bike, 4x4, carros, caminhada e corrida). Cada pessoa cadastra a moto, o grupo aparece no mapa ao vivo e, depois do rolê, dá para publicar o trajeto com fotos, vídeos e a galera marcada, e compartilhar no Instagram.
 
-"Rolê de Moto" é um nome provisório.
+Nome, cores e logo ficam em `src/constants/brand.ts` e `src/components/logo.tsx`.
 
 ## O que já existe
+
+- **Categoria no cadastro** (`src/app/categoria.tsx`, `src/lib/sport.ts`): depois do login a pessoa escolhe o que vai fazer (moto, trilha de moto, ciclismo, mountain bike, 4x4, carros, caminhada ou corrida). O app liga só as funções que fazem sentido (por exemplo, sem FIPE para bike, sem radar na trilha) e troca nomes como "Garagem"/"Bicicletário". Dá para trocar em Perfil > Categoria.
 
 - **Login por e-mail** (`src/app/login.tsx`): a pessoa digita o e-mail e recebe um código de 6 dígitos, sem senha.
 - **Grupos e convites** (`src/app/grupos/`, `src/app/entrar/[codigo].tsx`): criar grupo, convidar pelo WhatsApp com link e código, e entrar pelo link ou digitando o código. Quem abre o convite sem estar logado entra primeiro e volta para o convite.

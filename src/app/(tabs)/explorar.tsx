@@ -14,9 +14,10 @@ import { Accent, BottomTabInset, Font } from '@/constants/theme';
 import { useEvents } from '@/lib/events';
 import { setRidePlan } from '@/lib/ride-plan';
 import { SAMPLE_FAMOUS_ROUTES, type FamousRoute } from '@/lib/sample-routes';
+import { useSport, type FeatureId } from '@/lib/sport';
 import { formatDuration, formatKm } from '@/lib/stats';
 
-const SHORTCUTS: { label: string; hint: string; href: Href; icon: IconName; color: string }[] = [
+const SHORTCUTS: { label: string; hint: string; href: Href; icon: IconName; color: string; feature?: FeatureId }[] = [
   {
     label: 'Calendário',
     icon: 'calendar-star',
@@ -30,6 +31,7 @@ const SHORTCUTS: { label: string; hint: string; href: Href; icon: IconName; colo
     color: '#2F7DE1',
     hint: 'Indicadas pela comunidade',
     href: '/explorar/oficinas',
+    feature: 'oficinas',
   },
   {
     label: 'Marketplace',
@@ -37,6 +39,7 @@ const SHORTCUTS: { label: string; hint: string; href: Href; icon: IconName; colo
     color: '#18A957',
     hint: 'Peças e equipamentos',
     href: '/explorar/marketplace',
+    feature: 'marketplace',
   },
   {
     label: 'Moto clubes',
@@ -44,12 +47,17 @@ const SHORTCUTS: { label: string; hint: string; href: Href; icon: IconName; colo
     color: '#8A4FD8',
     hint: 'Páginas dos clubes',
     href: '/explorar/clubes',
+    feature: 'clubes',
   },
 ];
 
 /** Explorar: planejar rolê, rotas famosas e a comunidade. */
 export default function ExploreScreen() {
   const events = useEvents();
+  const sport = useSport();
+  const shortcuts = SHORTCUTS.filter((s) => !s.feature || sport.features.includes(s.feature)).map((s) =>
+    s.feature === 'clubes' ? { ...s, label: sport.clubs } : s,
+  );
   const applyRoute = (r: FamousRoute) => {
     setRidePlan({
       title: r.name,
@@ -86,7 +94,7 @@ export default function ExploreScreen() {
           </Pressable>
 
           <View style={styles.grid}>
-            {SHORTCUTS.map((s) => (
+            {shortcuts.map((s) => (
               <Pressable
                 key={s.label}
                 onPress={() => router.push(s.href)}
@@ -121,7 +129,9 @@ export default function ExploreScreen() {
             <ThemedView key={r.id} type="backgroundElement" style={styles.card}>
               <RouteThumb points={r.points} width={96} height={96} />
               <View style={{ flex: 1, gap: 3 }}>
-                {r.curvesPerKm >= 200 && <Tag label="MUITA CURVA" color={Brand.danger} />}
+                {sport.features.includes('curvas') && r.curvesPerKm >= 200 && (
+                  <Tag label="MUITA CURVA" color={Brand.danger} />
+                )}
                 <ThemedText type="smallBold">{r.name}</ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
                   {r.region}

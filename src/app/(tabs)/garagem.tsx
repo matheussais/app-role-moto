@@ -12,9 +12,10 @@ import { Brand } from '@/constants/brand';
 import { BottomTabInset, Font } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { fipeQuote, parseFipePrice } from '@/lib/fipe';
+import { my, useSport, type FeatureId } from '@/lib/sport';
 import { loadGarage, saveBike, type Bike, type Garage } from '@/lib/garage';
 import {
-  SERVICE_LABEL,
+  serviceLabel,
   describeDue,
   dueStatus,
   formatBRL,
@@ -48,8 +49,12 @@ const LEVEL_LABEL: Record<DueStatus['level'], string> = {
   ok: 'Em dia',
 };
 
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
 export default function GarageScreen() {
   const theme = useTheme();
+  const sport = useSport();
+  const has = (f: FeatureId) => sport.features.includes(f);
   const [garage, setGarage] = useState<Garage | null>(null);
   const [kmText, setKmText] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -63,18 +68,18 @@ export default function GarageScreen() {
   useFocusEffect(reload);
 
   if (!garage) return <ThemedView style={{ flex: 1 }} />;
-  const bike = garage.bikes[0];
+  const bike = garage.bikes.find((b) => (b.kind ?? 'moto') === sport.kind);
 
   if (!bike) {
     return (
       <ThemedView style={{ flex: 1 }}>
         <SafeAreaView edges={['top']} style={styles.body}>
-          <ThemedText type="subtitle">Garagem</ThemedText>
+          <ThemedText type="subtitle">{sport.garage}</ThemedText>
           <EmptyState
-            icon="motorbike"
-            title="Sua moto mora aqui"
-            text="Cadastre sua moto para acompanhar troca de óleo, revisões, gastos e o valor na tabela FIPE."
-            action="Cadastrar minha moto"
+            icon={sport.icon}
+            title={`${cap(my(sport))} mora aqui`}
+            text={`Cadastre ${my(sport)} para acompanhar manutenções, gastos${has('fipe') ? ' e o valor na tabela FIPE' : ''}.`}
+            action={`Cadastrar ${sport.art === 'a' ? 'minha' : 'meu'} ${sport.vehicle}`}
             onAction={() => router.push('/garagem/moto-nova')}
           />
         </SafeAreaView>
@@ -120,7 +125,7 @@ export default function GarageScreen() {
     <ThemedView style={{ flex: 1 }}>
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={[styles.body, { paddingBottom: BottomTabInset + 24 }]}>
-          <ThemedText type="subtitle">Garagem</ThemedText>
+          <ThemedText type="subtitle">{sport.garage}</ThemedText>
 
           <Animated.View entering={FadeInDown.duration(400)} style={styles.hero}>
             <View style={[styles.stripe, { backgroundColor: bike.color }]} />
@@ -134,7 +139,7 @@ export default function GarageScreen() {
                 </Text>
               </View>
               <View style={[styles.bikeIcon, { backgroundColor: bike.color }]}>
-                <Icon name="motorbike" size={34} color="#fff" />
+                <Icon name={sport.icon} size={34} color="#fff" />
               </View>
             </View>
             <View style={styles.heroStats}>
@@ -142,13 +147,15 @@ export default function GarageScreen() {
                 <Text style={styles.heroLabel}>HODÔMETRO</Text>
                 <Text style={styles.heroNumber}>{bike.odometerKm.toLocaleString('pt-BR')} km</Text>
               </View>
-              <Pressable style={{ flex: 1 }} onPress={() => refreshFipe(bike)} accessibilityRole="button">
-                <Text style={styles.heroLabel}>TABELA FIPE</Text>
-                <Text style={styles.heroNumber}>
-                  {fipeBusy ? 'Consultando…' : bike.fipe ? formatBRL(bike.fipe.price) : 'Consultar'}
-                </Text>
-                {bike.fipe && <Text style={styles.heroSub}>{bike.fipe.reference}</Text>}
-              </Pressable>
+              {has('fipe') && (
+                <Pressable style={{ flex: 1 }} onPress={() => refreshFipe(bike)} accessibilityRole="button">
+                  <Text style={styles.heroLabel}>TABELA FIPE</Text>
+                  <Text style={styles.heroNumber}>
+                    {fipeBusy ? 'Consultando…' : bike.fipe ? formatBRL(bike.fipe.price) : 'Consultar'}
+                  </Text>
+                  {bike.fipe && <Text style={styles.heroSub}>{bike.fipe.reference}</Text>}
+                </Pressable>
+              )}
             </View>
             <View style={styles.row}>
               <TextInput
@@ -178,8 +185,12 @@ export default function GarageScreen() {
               label="Manutenção"
               onPress={() => router.push({ pathname: '/garagem/manutencao', params: { bikeId: bike.id } })}
             />
-            <QuickAction icon="store-outline" label="Peças" onPress={() => router.push('/explorar/marketplace')} />
-            <QuickAction icon="tools" label="Oficinas" onPress={() => router.push('/explorar/oficinas')} />
+            {has('marketplace') && (
+              <QuickAction icon="store-outline" label="Peças" onPress={() => router.push('/explorar/marketplace')} />
+            )}
+            {has('oficinas') && (
+              <QuickAction icon="tools" label="Oficinas" onPress={() => router.push('/explorar/oficinas')} />
+            )}
           </View>
 
           <SectionHeader
@@ -198,7 +209,7 @@ export default function GarageScreen() {
                 </View>
                 <View style={{ flex: 1 }}>
                   <ThemedText type="smallBold" style={{ fontSize: 16 }}>
-                    {SERVICE_LABEL[st.type]}
+                    {serviceLabel(st.type, sport.kind)}
                   </ThemedText>
                   <ThemedText type="small" themeColor="textSecondary">
                     {describeDue(st)}
@@ -227,7 +238,7 @@ export default function GarageScreen() {
                 ]}>
                 <Icon name={SERVICE_ICON[r.type]} size={20} color={theme.textSecondary} />
                 <View style={{ flex: 1 }}>
-                  <ThemedText type="smallBold">{SERVICE_LABEL[r.type]}</ThemedText>
+                  <ThemedText type="smallBold">{serviceLabel(r.type, sport.kind)}</ThemedText>
                   <ThemedText type="small" themeColor="textSecondary">
                     {r.date.split('-').reverse().join('/')} · {r.odometerKm.toLocaleString('pt-BR')} km
                     {r.shop ? ` · ${r.shop}` : ''}

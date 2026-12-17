@@ -8,9 +8,11 @@ import { useTheme } from '@/hooks/use-theme';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Accent } from '@/constants/theme';
+import { useSport } from '@/lib/sport';
 
 // No navegador, abas embaixo como no celular (as abas nativas não existem na web).
 export default function AppTabs() {
+  const sport = useSport();
   return (
     <Tabs>
       <TabSlot style={{ flex: 1 }} />
@@ -23,10 +25,10 @@ export default function AppTabs() {
             <TabButton icon="compass-outline">Explorar</TabButton>
           </TabTrigger>
           <TabTrigger name="feed" href="/feed" asChild>
-            <TabButton icon="motorbike">Feed</TabButton>
+            <TabButton icon={sport.icon}>Feed</TabButton>
           </TabTrigger>
           <TabTrigger name="garagem" href="/garagem" asChild>
-            <TabButton icon="garage-variant">Garagem</TabButton>
+            <TabButton icon="garage-variant">{sport.garage}</TabButton>
           </TabTrigger>
           <TabTrigger name="perfil" href="/perfil" asChild>
             <TabButton icon="account-circle-outline">Perfil</TabButton>

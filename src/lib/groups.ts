@@ -79,7 +79,7 @@ export function inviteLink(code: string) {
 /** Texto da mensagem de convite. Leva o código também, para quem o link não abrir. */
 export function inviteMessage(group: Pick<Group, 'name' | 'inviteCode'>) {
   return (
-    `Bora pro rolê! Entra no grupo "${group.name}" no Rolê de Moto.\n\n` +
+    `Bora pro rolê! Entra no grupo "${group.name}" no Rotta.\n\n` +
     `Toque no link: ${inviteLink(group.inviteCode)}\n` +
     `Ou abra o app e digite o código: ${group.inviteCode}`
   );

@@ -12,6 +12,7 @@ import { useColorScheme } from 'react-native';
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { Accent, Colors, Font } from '@/constants/theme';
 import { AuthProvider, useAuth } from '@/lib/auth';
+import { useSportChoice } from '@/lib/sport';
 import { useCrashDetection } from '@/hooks/use-crash-detection';
 import { takePendingInvite } from '@/lib/groups';
 import { useSettings } from '@/lib/settings';
@@ -60,6 +61,7 @@ export default function RootLayout() {
 
 function RootStack() {
   const { loading, signedIn } = useAuth();
+  const sportChoice = useSportChoice();
   const { crashDetection } = useSettings();
   useCrashDetection(signedIn && crashDetection);
 
@@ -71,7 +73,7 @@ function RootStack() {
     });
   }, [signedIn]);
 
-  if (loading) return null;
+  if (loading || !sportChoice.loaded) return null;
 
   return (
     <Stack
@@ -81,8 +83,12 @@ function RootStack() {
         headerTitleStyle: { fontFamily: Font.display, fontSize: 21 },
         headerBackTitleStyle: { fontFamily: Font.semibold },
       }}>
-      <Stack.Protected guard={signedIn}>
+      <Stack.Protected guard={signedIn && sportChoice.id == null}>
+        <Stack.Screen name="categoria" options={{ headerShown: false }} />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn && sportChoice.id != null}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="trocar-categoria" options={{ title: 'Categoria', presentation: 'modal' }} />
         <Stack.Screen name="grupos/index" options={{ title: 'Meus grupos' }} />
         <Stack.Screen name="grupos/novo" options={{ title: 'Novo grupo', presentation: 'modal' }} />
         <Stack.Screen name="grupos/convidar" options={{ title: 'Convidar a galera', presentation: 'modal' }} />

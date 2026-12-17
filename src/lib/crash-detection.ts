@@ -73,7 +73,7 @@ export class CrashDetector {
 /** Mensagem enviada ao contato de emergência. */
 export function emergencyMessage(name: string, lat: number, lon: number) {
   return (
-    `ALERTA DE QUEDA: o app Rolê de Moto detectou uma possível queda de ${name} ` +
+    `ALERTA DE QUEDA: o app Rotta detectou uma possível queda de ${name} ` +
     `e a pessoa não respondeu. Última localização: https://maps.google.com/?q=${lat.toFixed(5)},${lon.toFixed(5)}`
   );
 }

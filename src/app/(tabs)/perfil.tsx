@@ -15,9 +15,12 @@ import { getEmergencyContact, setEmergencyContact } from '@/lib/emergency';
 import { isSharingLocation, startSharingLocation, stopSharingLocation } from '@/lib/location-task';
 import { ME } from '@/lib/sample-data';
 import { setSetting, useSettings } from '@/lib/settings';
+import { ofThe, useSport, type FeatureId } from '@/lib/sport';
 
 /** Perfil: localização, segurança, atalhos e conta. */
 export default function ProfileScreen() {
+  const sport = useSport();
+  const has = (f: FeatureId) => sport.features.includes(f);
   const [sharing, setSharing] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [contactName, setContactName] = useState('');
@@ -93,6 +96,12 @@ export default function ProfileScreen() {
 
           <ThemedView type="backgroundElement" style={styles.menu}>
             <MenuRow
+              icon={sport.icon}
+              label={`Categoria: ${sport.label}`}
+              hint="Muda as funções que aparecem no app"
+              onPress={() => router.push('/trocar-categoria')}
+            />
+            <MenuRow
               icon="trophy-outline"
               label="Conquistas"
               hint="Seus marcos, sem ranking"
@@ -100,7 +109,7 @@ export default function ProfileScreen() {
             />
             <MenuRow
               icon="chart-bar"
-              label="Estatísticas da moto"
+              label={`Estatísticas ${ofThe(sport)}`}
               hint="Km por mês, consumo e gastos"
               onPress={() => router.push('/estatisticas')}
             />
@@ -112,7 +121,7 @@ export default function ProfileScreen() {
             />
             <MenuRow
               icon="shield-account-outline"
-              label="Moto clubes"
+              label={sport.clubs}
               onPress={() => router.push('/explorar/clubes')}
             />
           </ThemedView>
@@ -129,37 +138,41 @@ export default function ProfileScreen() {
               </View>
               <Switch value={sharing} onValueChange={toggle} trackColor={{ true: Accent }} />
             </View>
-            <View style={styles.row}>
-              <View style={{ flex: 1 }}>
-                <ThemedText type="smallBold">Modo pilotagem automático</ThemedText>
-                <ThemedText type="small" themeColor="textSecondary">
-                  Tela escura e botões grandes quando a moto passa de 20 km/h.
-                </ThemedText>
+            {has('pilotagem') && (
+              <View style={styles.row}>
+                <View style={{ flex: 1 }}>
+                  <ThemedText type="smallBold">Modo pilotagem automático</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    Tela escura e botões grandes quando {sport.art} {sport.vehicle} passa de 20 km/h.
+                  </ThemedText>
+                </View>
+                <Switch
+                  value={settings.autoRideMode}
+                  onValueChange={(v) => setSetting('autoRideMode', v)}
+                  trackColor={{ true: Accent }}
+                />
               </View>
-              <Switch
-                value={settings.autoRideMode}
-                onValueChange={(v) => setSetting('autoRideMode', v)}
-                trackColor={{ true: Accent }}
-              />
-            </View>
+            )}
           </ThemedView>
 
           <SectionHeader title="Segurança" />
           <ThemedView type="backgroundElement" style={styles.card}>
-            <View style={styles.row}>
-              <View style={{ flex: 1 }}>
-                <ThemedText type="smallBold">Detecção de queda</ThemedText>
-                <ThemedText type="small" themeColor="textSecondary">
-                  Se o celular sentir um impacto com a moto andando e você não responder em 30 s, o grupo e seu contato
-                  de emergência são avisados com a sua localização.
-                </ThemedText>
+            {has('queda') && (
+              <View style={styles.row}>
+                <View style={{ flex: 1 }}>
+                  <ThemedText type="smallBold">Detecção de queda</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    Se o celular sentir um impacto em movimento e você não responder em 30 s, o grupo e seu contato de
+                    emergência são avisados com a sua localização.
+                  </ThemedText>
+                </View>
+                <Switch
+                  value={settings.crashDetection}
+                  onValueChange={(v) => setSetting('crashDetection', v)}
+                  trackColor={{ true: Accent }}
+                />
               </View>
-              <Switch
-                value={settings.crashDetection}
-                onValueChange={(v) => setSetting('crashDetection', v)}
-                trackColor={{ true: Accent }}
-              />
-            </View>
+            )}
             <ThemedText type="smallBold">Contato de emergência</ThemedText>
             <Field
               value={contactName}

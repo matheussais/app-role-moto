@@ -2,11 +2,20 @@
 // Com Supabase configurado, salva no banco; no modo demonstração, só no celular.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { DEFAULT_INTERVALS, todayISO, type MaintenanceRecord, type ServiceInterval } from './maintenance';
+import {
+  BICYCLE_INTERVALS,
+  DEFAULT_INTERVALS,
+  todayISO,
+  type MaintenanceRecord,
+  type ServiceInterval,
+  type VehicleKind,
+} from './maintenance';
 import { supabase } from './supabase';
 
 export type Bike = {
   id: string;
+  /** Moto (padrão), bicicleta, carro ou equipamento. */
+  kind?: VehicleKind;
   brand: string;
   model: string;
   year: number;
@@ -36,9 +45,28 @@ function demoGarage(): Garage {
     fipe: null,
     intervals: DEFAULT_INTERVALS,
   };
-  const r = (type: MaintenanceRecord['type'], date: string, km: number, cost: number, shop: string | null) => ({
+  const bicycle: Bike = {
+    id: 'tarmac',
+    kind: 'bike',
+    brand: 'Specialized',
+    model: 'Tarmac SL7',
+    year: 2022,
+    nickname: null,
+    color: '#C8102E',
+    odometerKm: 8420,
+    fipe: null,
+    intervals: BICYCLE_INTERVALS,
+  };
+  const r = (
+    type: MaintenanceRecord['type'],
+    date: string,
+    km: number,
+    cost: number,
+    shop: string | null,
+    bikeId = bike.id,
+  ) => ({
     id: newId(),
-    bikeId: bike.id,
+    bikeId,
     type,
     date,
     odometerKm: km,
@@ -47,8 +75,12 @@ function demoGarage(): Garage {
     notes: null,
   });
   return {
-    bikes: [bike],
+    bikes: [bike, bicycle],
     records: [
+      r('oleo', '2026-12-01', 8200, 0, null, bicycle.id),
+      r('relacao', '2026-05-20', 5100, 690, 'Pedal Bike Shop', bicycle.id),
+      r('pneu-traseiro', '2026-08-02', 6300, 420, null, bicycle.id),
+      r('revisao', '2026-02-10', 3900, 250, 'Pedal Bike Shop', bicycle.id),
       r('oleo', '2026-06-10', 35600, 420, 'Moto Peças Centro'),
       r('filtro-oleo', '2026-06-10', 35600, 90, 'Moto Peças Centro'),
       r('relacao', '2025-11-02', 30100, 1350, null),

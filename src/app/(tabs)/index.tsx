@@ -22,6 +22,7 @@ import { useGroupPositions } from '@/hooks/use-group-positions';
 import { useRouteInfo } from '@/hooks/use-route-info';
 import { rainWarning } from '@/lib/along-route';
 import { planRiders, useRidePlan } from '@/lib/ride-plan';
+import { useSport } from '@/lib/sport';
 import { ME } from '@/lib/sample-data';
 import { useSettings } from '@/lib/settings';
 import { distanceKm, formatDuration, formatKm, ridersFarBehind } from '@/lib/stats';
@@ -33,6 +34,7 @@ export default function GroupLiveScreen() {
   const theme = useTheme();
   // TODO: com Supabase, carregar o rolê ativo do grupo (tabela rides) e os membros.
   const plan = useRidePlan();
+  const sport = useSport();
   const riders = planRiders(plan);
   const positions = useGroupPositions(
     plan.groupId ?? 'bonde-da-serra',
@@ -144,20 +146,24 @@ export default function GroupLiveScreen() {
               </ThemedText>
               <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
                 {plan.meetingPoint ? `Parada: ${plan.meetingPoint.name} · ` : ''}
-                {radars} radares · {stations} postos
+                {sport.features.includes('radar')
+                  ? `${radars} radares · ${stations} postos`
+                  : `Categoria: ${sport.label}`}
               </ThemedText>
             </View>
           </Pressable>
-          <Pressable
-            onPress={() => router.push('/pilotagem')}
-            style={({ pressed }) => [styles.rideBtn, pressed && { transform: [{ scale: 0.97 }] }]}
-            accessibilityRole="button"
-            accessibilityLabel="Abrir modo pilotagem">
-            <Icon name="speedometer" size={22} color="#fff" />
-            <ThemedText type="smallBold" style={{ color: '#fff', fontSize: 16 }}>
-              Pilotar
-            </ThemedText>
-          </Pressable>
+          {sport.features.includes('pilotagem') && (
+            <Pressable
+              onPress={() => router.push('/pilotagem')}
+              style={({ pressed }) => [styles.rideBtn, pressed && { transform: [{ scale: 0.97 }] }]}
+              accessibilityRole="button"
+              accessibilityLabel="Abrir modo pilotagem">
+              <Icon name="speedometer" size={22} color="#fff" />
+              <ThemedText type="smallBold" style={{ color: '#fff', fontSize: 16 }}>
+                Pilotar
+              </ThemedText>
+            </Pressable>
+          )}
         </View>
         <ScrollView horizontal contentContainerStyle={{ gap: 8 }} showsHorizontalScrollIndicator={false}>
           {riders.map((r) => {

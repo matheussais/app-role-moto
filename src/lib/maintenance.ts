@@ -1,6 +1,14 @@
 // Manutenção da moto: tipos de serviço, intervalos e o que está vencendo.
 
-export type ServiceType = 'oleo' | 'filtro-oleo' | 'relacao' | 'pneu-dianteiro' | 'pneu-traseiro' | 'freio' | 'revisao' | 'outro';
+export type ServiceType =
+  | 'oleo'
+  | 'filtro-oleo'
+  | 'relacao'
+  | 'pneu-dianteiro'
+  | 'pneu-traseiro'
+  | 'freio'
+  | 'revisao'
+  | 'outro';
 
 export const SERVICE_LABEL: Record<ServiceType, string> = {
   oleo: 'Troca de óleo',
@@ -12,6 +20,19 @@ export const SERVICE_LABEL: Record<ServiceType, string> = {
   revisao: 'Revisão geral',
   outro: 'Outro serviço',
 };
+
+export type VehicleKind = 'moto' | 'bike' | 'carro' | 'equipamento';
+
+/** Nomes que mudam na bicicleta. */
+const BIKE_LABEL: Partial<Record<ServiceType, string>> = {
+  oleo: 'Lubrificar a corrente',
+  relacao: 'Corrente e cassete',
+  freio: 'Pastilhas de freio',
+  revisao: 'Revisão na bike shop',
+};
+
+export const serviceLabel = (t: ServiceType, kind: VehicleKind = 'moto') =>
+  (kind === 'bike' ? BIKE_LABEL[t] : undefined) ?? SERVICE_LABEL[t];
 
 export type ServiceInterval = { type: ServiceType; everyKm: number | null; everyMonths: number | null };
 
@@ -27,6 +48,16 @@ export const DEFAULT_INTERVALS: ServiceInterval[] = [
   { type: 'pneu-dianteiro', everyKm: 18000, everyMonths: 60 },
   { type: 'freio', everyKm: 15000, everyMonths: null },
   { type: 'revisao', everyKm: 12000, everyMonths: 12 },
+];
+
+/** Intervalos iniciais para bicicleta. */
+export const BICYCLE_INTERVALS: ServiceInterval[] = [
+  { type: 'oleo', everyKm: 300, everyMonths: 1 },
+  { type: 'relacao', everyKm: 4000, everyMonths: null },
+  { type: 'freio', everyKm: 2500, everyMonths: null },
+  { type: 'pneu-traseiro', everyKm: 4000, everyMonths: 24 },
+  { type: 'pneu-dianteiro', everyKm: 6000, everyMonths: 24 },
+  { type: 'revisao', everyKm: null, everyMonths: 12 },
 ];
 
 export type MaintenanceRecord = {
@@ -94,7 +125,9 @@ export function describeDue(s: DueStatus): string {
     daysLeft != null && daysLeft <= 0 ? `venceu há ${-daysLeft} dias` : null,
   ].filter(Boolean);
   if (late.length) return late.join(' e ');
-  const left = [kmLeft != null ? `${fmt(kmLeft)} km` : null, daysLeft != null ? formatDays(daysLeft) : null].filter(Boolean);
+  const left = [kmLeft != null ? `${fmt(kmLeft)} km` : null, daysLeft != null ? formatDays(daysLeft) : null].filter(
+    Boolean,
+  );
   return `faltam ${left.join(' ou ')}`;
 }
 

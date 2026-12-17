@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Rolê de Moto",
+    "name": "Rotta",
     "slug": "app-role-moto",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -38,8 +38,8 @@
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "O Rolê de Moto usa sua localização, mesmo com o app fechado, para mostrar onde você está aos membros dos seus grupos e gravar o trajeto dos rolês.",
-          "locationWhenInUsePermission": "O Rolê de Moto usa sua localização para mostrar você no mapa do grupo.",
+          "locationAlwaysAndWhenInUsePermission": "O Rotta usa sua localização, mesmo com o app fechado, para mostrar onde você está aos membros dos seus grupos e gravar o trajeto dos rolês.",
+          "locationWhenInUsePermission": "O Rotta usa sua localização para mostrar você no mapa do grupo.",
           "isIosBackgroundLocationEnabled": true,
           "isAndroidBackgroundLocationEnabled": true,
           "isAndroidForegroundServiceEnabled": true
@@ -48,14 +48,14 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "O Rolê de Moto acessa suas fotos e vídeos para você publicar os rolês."
+          "photosPermission": "O Rotta acessa suas fotos e vídeos para você publicar os rolês."
         }
       ],
       "expo-maps",
       [
         "expo-audio",
         {
-          "microphonePermission": "O Rolê de Moto usa o microfone para o rádio do comboio: você segura o botão e fala com a galera do rolê.",
+          "microphonePermission": "O Rotta usa o microfone para o rádio do comboio: você segura o botão e fala com a galera do rolê.",
           "enableBackgroundPlayback": true,
           "recordAudioAndroid": true
         }
@@ -63,7 +63,7 @@
       [
         "expo-sensors",
         {
-          "motionPermission": "O Rolê de Moto usa os sensores de movimento para detectar uma possível queda e avisar seu contato de emergência."
+          "motionPermission": "O Rotta usa os sensores de movimento para detectar uma possível queda e avisar seu contato de emergência."
         }
       ]
     ],
