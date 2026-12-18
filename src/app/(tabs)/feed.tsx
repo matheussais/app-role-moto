@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { OpenRidesNearby } from '@/components/open-rides';
@@ -10,27 +10,41 @@ import { Icon } from '@/components/icon';
 import { LogoMark } from '@/components/logo';
 import { EmptyState, SectionHeader } from '@/components/ui';
 import { Accent, BottomTabInset } from '@/constants/theme';
-import { SAMPLE_POSTS } from '@/lib/sample-data';
-import { isDemoMode } from '@/lib/supabase';
+import { useFeed } from '@/lib/posts';
 
 /** Feed público: posts de quem a pessoa segue e alguns sugeridos. */
 export default function FeedScreen() {
-  // TODO: buscar no Supabase (view `feed_posts`) com paginação.
-  const posts = isDemoMode ? SAMPLE_POSTS : [];
+  const { posts, loading, error, reload } = useFeed();
+  // Recarrega quando volta da tela de publicar.
+  useFocusEffect(reload);
   return (
     <ThemedView style={{ flex: 1 }}>
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
         <FlatList
           data={posts}
           keyExtractor={(p) => p.id}
+          refreshing={false}
+          onRefresh={reload}
           ListEmptyComponent={
-            <EmptyState
-              icon="road-variant"
-              title="Nenhum rolê publicado ainda"
-              text="Depois do rolê, publique o trajeto com fotos e marque a galera. Os rolês de quem você segue aparecem aqui."
-              action="Publicar um rolê"
-              onAction={() => router.push('/publicar')}
-            />
+            loading ? (
+              <ActivityIndicator style={{ marginTop: 40 }} />
+            ) : error ? (
+              <EmptyState
+                icon="alert-circle-outline"
+                title="Não deu para carregar o feed"
+                text={error}
+                action="Tentar de novo"
+                onAction={reload}
+              />
+            ) : (
+              <EmptyState
+                icon="road-variant"
+                title="Nenhum rolê publicado ainda"
+                text="Depois do rolê, publique o trajeto com fotos e marque a galera. Os rolês de quem você segue aparecem aqui."
+                action="Publicar um rolê"
+                onAction={() => router.push('/publicar')}
+              />
+            )
           }
           contentContainerStyle={[styles.list, { paddingBottom: BottomTabInset + 16 }]}
           ListHeaderComponent={
