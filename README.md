@@ -54,7 +54,7 @@ npx eas-cli@latest build --profile development
 3. Copie `.env.example` para `.env` e preencha a URL e a publishable key. Para os builds da EAS, os mesmos valores ficam em `eas.json`.
 4. Em Authentication > URL Configuration, adicione `rotta://**` em Redirect URLs. O login usa o link do e-mail padrão (PKCE), que abre `rotta://entrar-email?code=…`.
 5. Opcional: com SMTP próprio, os modelos de e-mail ficam editáveis. Pondo `{{ .Token }}` no "Magic link", a pessoa também recebe um código de 6 dígitos, que a tela de login aceita.
-6. No Android, o Google Maps precisa de uma chave da Google Cloud em `android.config.googleMaps.apiKey` no `app.json`.
+6. No Android, o Google Maps precisa de uma chave da Google Cloud. Ela fica fora do repositório: variável `GOOGLE_MAPS_ANDROID_KEY` nas variáveis de ambiente do projeto na Expo (ambiente preview/production) ou no `.env` local. O `app.config.ts` coloca a chave no app; sem ela, o Android usa o mapa desenhado.
 
 ## Serviços externos
 

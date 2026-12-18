@@ -14,7 +14,7 @@ type LatLng = { latitude: number; longitude: number };
  * Sem chave do Google Maps no app.json, o Google Maps fecha o app no Android.
  * Nesse caso usa o mapa desenhado até a chave ser configurada.
  */
-const hasGoogleMapsKey = !!Constants.expoConfig?.android?.config?.googleMaps?.apiKey;
+const hasGoogleMapsKey = Constants.expoConfig?.extra?.hasGoogleMapsKey === true;
 
 type Props = {
   riders: Rider[];
