@@ -49,6 +49,7 @@ export function useGroupPositions(groupId: string, memberIds: string[]) {
       return () => clearInterval(id);
     }
 
+    if (!groupId || !ids.length) return;
     const client = supabase;
     let alive = true;
 
@@ -77,5 +78,5 @@ export function useGroupPositions(groupId: string, memberIds: string[]) {
     };
   }, [groupId, membersKey]);
 
-  return positions;
+  return groupId ? positions : [];
 }

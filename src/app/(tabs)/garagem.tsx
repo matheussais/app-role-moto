@@ -1,7 +1,8 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/icon';
@@ -147,7 +148,9 @@ export default function GarageScreen() {
   return (
     <ThemedView style={{ flex: 1 }}>
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={[styles.body, { paddingBottom: BottomTabInset + 24 }]}>
+        <KeyboardAwareScrollView
+          bottomOffset={24}
+          contentContainerStyle={[styles.body, { paddingBottom: BottomTabInset + 24 }]}>
           <ThemedText type="subtitle">{sport.garage}</ThemedText>
 
           <Animated.View entering={FadeInDown.duration(400)} style={styles.hero}>
@@ -271,7 +274,7 @@ export default function GarageScreen() {
               </View>
             ))}
           </ThemedView>
-        </ScrollView>
+        </KeyboardAwareScrollView>
       </SafeAreaView>
     </ThemedView>
   );

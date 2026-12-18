@@ -12,7 +12,7 @@ import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-nat
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { sendClip, useRadioClips, type RadioClip } from '@/lib/radio';
-import { planRiders, useRidePlan } from '@/lib/ride-plan';
+import { useActiveGroup } from '@/hooks/use-active-group';
 import { isDemoMode } from '@/lib/supabase';
 
 /**
@@ -21,9 +21,9 @@ import { isDemoMode } from '@/lib/supabase';
  * Melhor com fone no capacete (intercomunicador Bluetooth).
  */
 export default function RadioScreen() {
-  const plan = useRidePlan();
-  const groupId = plan.groupId ?? 'bonde-da-serra';
-  const riders = planRiders(plan);
+  const group = useActiveGroup();
+  const groupId = group.groupId ?? '';
+  const riders = group.riders;
   const [autoPlay, setAutoPlay] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [playing, setPlaying] = useState<string | null>(null);
@@ -65,6 +65,10 @@ export default function RadioScreen() {
     const secs = state.durationMillis / 1000;
     await recorder.stop();
     if (!recorder.uri || secs < 0.6) return; // toque acidental
+    if (!groupId && !isDemoMode) {
+      setError('Entre em um grupo para falar no rádio.');
+      return;
+    }
     try {
       addLocal(await sendClip(groupId, recorder.uri, secs));
     } catch (e) {
@@ -79,7 +83,7 @@ export default function RadioScreen() {
       <View style={styles.header}>
         <Text style={styles.title}>Rádio do comboio</Text>
         <Text style={styles.sub}>
-          {plan.groupName ?? 'Bonde da Serra'} · {riders.length} na escuta
+          {group.name || 'Sem grupo'} · {riders.length} na escuta
         </Text>
       </View>
 

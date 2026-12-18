@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -18,7 +19,10 @@ export default function WorkshopsScreen() {
 
   return (
     <ThemedView style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+      <KeyboardAwareScrollView
+        bottomOffset={24}
+        contentContainerStyle={styles.body}
+        keyboardShouldPersistTaps="handled">
         <ThemedText type="small" themeColor="textSecondary">
           Indicações de quem roda com você. A nota é a média das avaliações da comunidade.
         </ThemedText>
@@ -35,7 +39,7 @@ export default function WorkshopsScreen() {
         ) : (
           <Button label="Indicar uma oficina" variant="secondary" onPress={() => setSuggesting(true)} />
         )}
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </ThemedView>
   );
 }

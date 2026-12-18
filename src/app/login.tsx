@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -47,7 +48,7 @@ export default function LoginScreen() {
       <StatusBar style="light" />
       <RouteArt />
       <SafeAreaView style={{ flex: 1 }}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.body}>
+        <KeyboardAvoidingView behavior="padding" style={styles.body}>
           <Animated.View entering={FadeInDown.duration(500)} style={{ gap: 18 }}>
             <Logo size={44} color="#fff" />
             <Text style={styles.hero}>Ninguém fica pra trás.</Text>

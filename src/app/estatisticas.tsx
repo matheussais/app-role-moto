@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -45,7 +46,10 @@ export default function StatsScreen() {
 
   return (
     <ThemedView style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+      <KeyboardAwareScrollView
+        bottomOffset={24}
+        contentContainerStyle={styles.body}
+        keyboardShouldPersistTaps="handled">
         <ThemedText type="smallBold">
           {bike.brand} {bike.model} {bike.year}
           {bike.nickname ? ` · ${bike.nickname}` : ''}
@@ -119,7 +123,7 @@ export default function StatsScreen() {
         ) : (
           <Button label="Registrar abastecimento" onPress={() => setAdding(true)} />
         )}
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </ThemedView>
   );
 }

@@ -76,7 +76,7 @@ export function useRadioClips(groupId: string, onNew?: (c: RadioClip) => void) {
   const [clips, setClips] = useState<RadioClip[]>(() => (supabase ? [] : sampleClips()));
 
   useEffect(() => {
-    if (!supabase) return;
+    if (!supabase || !groupId) return;
     const client = supabase;
     let alive = true;
     const since = new Date(Date.now() - 2 * 3_600_000).toISOString();

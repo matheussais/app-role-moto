@@ -8,20 +8,30 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Icon } from '@/components/icon';
 import { LogoMark } from '@/components/logo';
-import { SectionHeader } from '@/components/ui';
+import { EmptyState, SectionHeader } from '@/components/ui';
 import { Accent, BottomTabInset } from '@/constants/theme';
 import { SAMPLE_POSTS } from '@/lib/sample-data';
+import { isDemoMode } from '@/lib/supabase';
 
 /** Feed público: posts de quem a pessoa segue e alguns sugeridos. */
 export default function FeedScreen() {
   // TODO: buscar no Supabase (view `feed_posts`) com paginação.
-  const posts = SAMPLE_POSTS;
+  const posts = isDemoMode ? SAMPLE_POSTS : [];
   return (
     <ThemedView style={{ flex: 1 }}>
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
         <FlatList
           data={posts}
           keyExtractor={(p) => p.id}
+          ListEmptyComponent={
+            <EmptyState
+              icon="road-variant"
+              title="Nenhum rolê publicado ainda"
+              text="Depois do rolê, publique o trajeto com fotos e marque a galera. Os rolês de quem você segue aparecem aqui."
+              action="Publicar um rolê"
+              onAction={() => router.push('/publicar')}
+            />
+          }
           contentContainerStyle={[styles.list, { paddingBottom: BottomTabInset + 16 }]}
           ListHeaderComponent={
             <View style={{ gap: 14, marginBottom: 12 }}>

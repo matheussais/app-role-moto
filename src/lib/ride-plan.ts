@@ -31,11 +31,16 @@ export type RidePlan = {
   eventId?: string;
 };
 
-let plan: RidePlan = {
-  ...SAMPLE_PLANNED,
-  startsAt: nextSaturdayAt8(),
-  meetingPoint: null,
-};
+/** Com o Supabase ligado, começa sem rolê planejado (nada de viagem de exemplo). */
+const NO_PLAN: RidePlan = { title: '', from: '', to: '', distanceKm: 0, durationMin: 0, points: [] };
+
+let plan: RidePlan = supabase
+  ? { ...NO_PLAN, meetingPoint: null }
+  : {
+      ...SAMPLE_PLANNED,
+      startsAt: nextSaturdayAt8(),
+      meetingPoint: null,
+    };
 const listeners = new Set<() => void>();
 
 export function useRidePlan() {

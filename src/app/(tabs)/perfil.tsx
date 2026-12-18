@@ -1,6 +1,7 @@
 import { Link, router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Platform, StyleSheet, Switch, Text, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
@@ -10,12 +11,17 @@ import { Button, ErrorText, Field, MenuRow, SectionHeader } from '@/components/u
 import { Brand } from '@/constants/brand';
 import { Accent, BottomTabInset, Font } from '@/constants/theme';
 import { computeAchievements, SAMPLE_RIDE_HISTORY } from '@/lib/achievements';
+import { isDemoMode } from '@/lib/supabase';
+
 import { useAuth } from '@/lib/auth';
 import { getEmergencyContact, setEmergencyContact } from '@/lib/emergency';
 import { isSharingLocation, startSharingLocation, stopSharingLocation } from '@/lib/location-task';
 import { ME } from '@/lib/sample-data';
 import { setSetting, useSettings } from '@/lib/settings';
 import { ofThe, useSport, type FeatureId } from '@/lib/sport';
+
+// TODO: com Supabase, montar o histórico a partir da tabela rides.
+const HISTORY = isDemoMode ? SAMPLE_RIDE_HISTORY : [];
 
 /** Perfil: localização, segurança, atalhos e conta. */
 export default function ProfileScreen() {
@@ -27,6 +33,11 @@ export default function ProfileScreen() {
   const [contactPhone, setContactPhone] = useState('');
   const [saved, setSaved] = useState(false);
   const { email, signOut } = useAuth();
+  // TODO: ler nome, foto e moto do perfil no Supabase.
+  const meName = (email ?? 'Piloto').split('@')[0];
+  const me = isDemoMode
+    ? ME
+    : { ...ME, name: meName.charAt(0).toUpperCase() + meName.slice(1), initials: meName.slice(0, 2).toUpperCase() };
   const settings = useSettings();
 
   useEffect(() => {
@@ -67,23 +78,25 @@ export default function ProfileScreen() {
   return (
     <ThemedView style={{ flex: 1 }}>
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={[styles.body, { paddingBottom: BottomTabInset + 24 }]}>
+        <KeyboardAwareScrollView
+          bottomOffset={24}
+          contentContainerStyle={[styles.body, { paddingBottom: BottomTabInset + 24 }]}>
           <View style={styles.hero}>
             <View style={styles.heroRow}>
               <View style={styles.avatarRing}>
-                <Avatar rider={ME} size={68} />
+                <Avatar rider={me} size={68} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.heroName}>{ME.name}</Text>
-                <Text style={styles.heroSub}>{ME.bike} · São José dos Campos</Text>
+                <Text style={styles.heroName}>{me.name}</Text>
+                <Text style={styles.heroSub}>{isDemoMode ? `${ME.bike} · São José dos Campos` : (email ?? '')}</Text>
               </View>
             </View>
             <View style={styles.heroStats}>
               {(
                 [
-                  [String(SAMPLE_RIDE_HISTORY.length), 'rolês'],
-                  [SAMPLE_RIDE_HISTORY.reduce((s, r) => s + r.distanceKm, 0).toLocaleString('pt-BR'), 'km rodados'],
-                  [String(computeAchievements(SAMPLE_RIDE_HISTORY).filter((a) => a.unlocked).length), 'conquistas'],
+                  [String(HISTORY.length), 'rolês'],
+                  [HISTORY.reduce((s, r) => s + r.distanceKm, 0).toLocaleString('pt-BR'), 'km rodados'],
+                  [String(computeAchievements(HISTORY).filter((a) => a.unlocked).length), 'conquistas'],
                 ] as const
               ).map(([v, l]) => (
                 <View key={l} style={{ flex: 1 }}>
@@ -217,7 +230,7 @@ export default function ProfileScreen() {
               await signOut();
             }}
           />
-        </ScrollView>
+        </KeyboardAwareScrollView>
       </SafeAreaView>
     </ThemedView>
   );

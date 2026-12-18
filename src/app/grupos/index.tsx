@@ -1,6 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -39,6 +40,7 @@ export default function MyGroupsScreen() {
   return (
     <ThemedView style={{ flex: 1 }}>
       <FlatList
+        renderScrollComponent={(props) => <KeyboardAwareScrollView {...props} bottomOffset={24} />}
         data={groups ?? []}
         keyExtractor={(g) => g.id}
         contentContainerStyle={styles.list}
@@ -85,7 +87,13 @@ export default function MyGroupsScreen() {
               autoCorrect={false}
               accessibilityLabel="Código do convite"
             />
-            <Button label="Entrar no grupo" variant="secondary" busy={busy} disabled={code.length !== 6} onPress={join} />
+            <Button
+              label="Entrar no grupo"
+              variant="secondary"
+              busy={busy}
+              disabled={code.length !== 6}
+              onPress={join}
+            />
             <ErrorText>{error}</ErrorText>
           </View>
         }

@@ -4,11 +4,12 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Accent } from '@/constants/theme';
 import { computeAchievements, SAMPLE_RIDE_HISTORY } from '@/lib/achievements';
+import { isDemoMode } from '@/lib/supabase';
 
 /** Conquistas pessoais. Sem ranking: cada um compete só consigo mesmo. */
 export default function AchievementsScreen() {
   // TODO: com Supabase, montar o histórico a partir da tabela rides do usuário.
-  const list = computeAchievements(SAMPLE_RIDE_HISTORY);
+  const list = computeAchievements(isDemoMode ? SAMPLE_RIDE_HISTORY : []);
   const done = list.filter((a) => a.unlocked).length;
 
   return (

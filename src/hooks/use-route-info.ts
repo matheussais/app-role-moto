@@ -56,7 +56,7 @@ export function useRouteInfo(plan: RidePlan): Info {
   );
 
   useEffect(() => {
-    if (sample) return;
+    if (sample || !plan.points.length) return;
     let alive = true;
     Promise.allSettled([
       fetchPoisAlongRoute(plan.points),

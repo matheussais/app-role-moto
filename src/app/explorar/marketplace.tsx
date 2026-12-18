@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -28,7 +29,10 @@ export default function MarketplaceScreen() {
 
   return (
     <ThemedView style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+      <KeyboardAwareScrollView
+        bottomOffset={24}
+        contentContainerStyle={styles.body}
+        keyboardShouldPersistTaps="handled">
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
           {[null, ...CATS].map((c) => {
             const on = cat === c;
@@ -62,7 +66,7 @@ export default function MarketplaceScreen() {
         <ThemedText type="small" themeColor="textSecondary">
           O app não intermedia pagamento. Combine com o vendedor e prefira encontrar em lugar público.
         </ThemedText>
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </ThemedView>
   );
 }

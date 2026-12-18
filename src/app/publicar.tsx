@@ -3,6 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Sharing from 'expo-sharing';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
@@ -55,7 +56,9 @@ export default function PublishScreen() {
   return (
     <ThemedView style={{ flex: 1 }}>
       <SafeAreaView edges={[]} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={[styles.body, { paddingBottom: BottomTabInset + 24 }]}>
+        <KeyboardAwareScrollView
+          bottomOffset={24}
+          contentContainerStyle={[styles.body, { paddingBottom: BottomTabInset + 24 }]}>
           <ThemedText themeColor="textSecondary">
             {formatKm(stats.distanceKm)} · {formatDuration(stats.movingMinutes)} · média {stats.avgSpeedKmh} km/h · máx.{' '}
             {stats.maxSpeedKmh} km/h
@@ -110,7 +113,7 @@ export default function PublishScreen() {
               {status}
             </ThemedText>
           )}
-        </ScrollView>
+        </KeyboardAwareScrollView>
       </SafeAreaView>
     </ThemedView>
   );

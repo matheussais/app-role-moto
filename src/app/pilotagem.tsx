@@ -5,7 +5,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useGroupPositions } from '@/hooks/use-group-positions';
 import { useRouteInfo } from '@/hooks/use-route-info';
 import { locateOnRoute, nextRadar, samplesAlong } from '@/lib/along-route';
-import { planRiders, setRidePlan, useRidePlan } from '@/lib/ride-plan';
+import { useActiveGroup } from '@/hooks/use-active-group';
+import { useAuth } from '@/lib/auth';
+import { setRidePlan, useRidePlan } from '@/lib/ride-plan';
 import { ME } from '@/lib/sample-data';
 import { distanceKm, formatKm, ridersFarBehind } from '@/lib/stats';
 
@@ -15,19 +17,21 @@ import { distanceKm, formatKm, ridersFarBehind } from '@/lib/stats';
  */
 export default function RideModeScreen() {
   const plan = useRidePlan();
-  const riders = planRiders(plan);
+  const group = useActiveGroup();
+  const riders = group.riders;
+  const myId = useAuth().userId ?? ME.id;
   const positions = useGroupPositions(
-    plan.groupId ?? 'bonde-da-serra',
+    group.groupId ?? '',
     riders.map((r) => r.id),
   );
   const { pois } = useRouteInfo(plan);
-  const me = positions.find((p) => p.userId === ME.id);
+  const me = positions.find((p) => p.userId === myId);
   const samples = samplesAlong(plan.points, 0.2);
   const myKm = me ? locateOnRoute(me, samples).km : 0;
   const radar = nextRadar(pois, myKm);
   const behind = ridersFarBehind(positions, 2)
     .map((p) => ({ p, r: riders.find((x) => x.id === p.userId) }))
-    .filter((x) => x.r && x.r.id !== ME.id);
+    .filter((x) => x.r && x.r.id !== myId);
   const meeting = plan.meetingPoint;
   const toMeeting = meeting && me ? distanceKm(me, meeting) : null;
 

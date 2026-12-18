@@ -11,6 +11,7 @@ import Animated, {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
+import { EmptyState } from '@/components/ui';
 import { GroupMap } from '@/components/group-map';
 import { Icon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
@@ -21,7 +22,9 @@ import { useTheme } from '@/hooks/use-theme';
 import { useGroupPositions } from '@/hooks/use-group-positions';
 import { useRouteInfo } from '@/hooks/use-route-info';
 import { rainWarning } from '@/lib/along-route';
-import { planRiders, useRidePlan } from '@/lib/ride-plan';
+import { useActiveGroup } from '@/hooks/use-active-group';
+import { useAuth } from '@/lib/auth';
+import { useRidePlan } from '@/lib/ride-plan';
 import { useSport } from '@/lib/sport';
 import { ME } from '@/lib/sample-data';
 import { useSettings } from '@/lib/settings';
@@ -32,12 +35,13 @@ const BEHIND_LIMIT_KM = 2;
 
 export default function GroupLiveScreen() {
   const theme = useTheme();
-  // TODO: com Supabase, carregar o rolê ativo do grupo (tabela rides) e os membros.
   const plan = useRidePlan();
   const sport = useSport();
-  const riders = planRiders(plan);
+  const group = useActiveGroup();
+  const myId = useAuth().userId ?? ME.id;
+  const riders = group.riders;
   const positions = useGroupPositions(
-    plan.groupId ?? 'bonde-da-serra',
+    group.groupId ?? '',
     riders.map((r) => r.id),
   );
   const [focusId, setFocusId] = useState<string | null>(null);
@@ -48,7 +52,7 @@ export default function GroupLiveScreen() {
   const { autoRideMode } = useSettings();
 
   const behind = ridersFarBehind(positions, BEHIND_LIMIT_KM);
-  const me = positions.find((p) => p.userId === ME.id);
+  const me = positions.find((p) => p.userId === myId);
 
   // Modo pilotagem automático: abre uma vez quando a moto passa de 20 km/h.
   const opened = useRef(false);
@@ -59,6 +63,22 @@ export default function GroupLiveScreen() {
     // Na prévia no navegador não abre sozinho, para dar para ver o mapa.
     if (process.env.EXPO_OS !== 'web') router.push('/pilotagem');
   }, [autoRideMode, mySpeed]);
+
+  if (!group.loading && !group.groupId) {
+    return (
+      <ThemedView style={{ flex: 1 }}>
+        <SafeAreaView edges={['top']} style={styles.emptyWrap}>
+          <EmptyState
+            icon="account-group-outline"
+            title="Monte o seu bonde"
+            text="Crie um grupo e chame a galera pelo WhatsApp, ou entre com o código de um grupo que já existe. Aí todo mundo aparece aqui no mapa."
+            action="Criar ou entrar em um grupo"
+            onAction={() => router.push('/grupos')}
+          />
+        </SafeAreaView>
+      </ThemedView>
+    );
+  }
 
   return (
     <ThemedView style={{ flex: 1 }}>
@@ -86,11 +106,12 @@ export default function GroupLiveScreen() {
           </Pressable>
         </View>
         <ThemedText type="subtitle" numberOfLines={2}>
-          {plan.title}
+          {plan.points.length ? plan.title : group.name || 'Seu grupo'}
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          {plan.eventId ? 'Grupo do evento' : (plan.groupName ?? 'Bonde da Serra')} · {plan.from} → {plan.to} ·{' '}
-          {formatKm(plan.distanceKm)} · {formatDuration(plan.durationMin)}
+          {plan.points.length
+            ? `${plan.eventId ? 'Grupo do evento' : group.name} · ${plan.from} → ${plan.to} · ${formatKm(plan.distanceKm)} · ${formatDuration(plan.durationMin)}`
+            : 'Nenhum rolê planejado. Toque em Planejar para escolher a rota.'}
         </ThemedText>
       </SafeAreaView>
 
@@ -179,7 +200,7 @@ export default function GroupLiveScreen() {
                 accessibilityState={{ selected }}>
                 <Avatar rider={r} size={34} />
                 <View>
-                  <ThemedText type="smallBold">{r.id === ME.id ? 'Você' : r.name}</ThemedText>
+                  <ThemedText type="smallBold">{r.id === myId ? 'Você' : r.name}</ThemedText>
                   <ThemedText
                     type="small"
                     style={{ color: stopped ? Brand.danger : theme.textSecondary, fontSize: 13 }}>
@@ -206,6 +227,7 @@ function LiveDot() {
 }
 
 const styles = StyleSheet.create({
+  emptyWrap: { flex: 1, justifyContent: 'center', padding: 24 },
   header: { paddingHorizontal: 16, paddingBottom: 10, gap: 2 },
   liveRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 6, paddingBottom: 4 },
   liveDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: Brand.danger },

@@ -1,7 +1,8 @@
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { RouteThumb } from '@/components/route-thumb';
 import { ThemedText } from '@/components/themed-text';
@@ -84,7 +85,7 @@ export default function NewRideScreen() {
 
   return (
     <ThemedView style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={styles.body}>
+      <KeyboardAwareScrollView bottomOffset={24} contentContainerStyle={styles.body}>
         <ThemedText type="smallBold">Saída</ThemedText>
         <Field value={from} onChangeText={setFrom} placeholder="Cidade ou endereço" />
         <ThemedText type="smallBold">Destino</ThemedText>
@@ -124,7 +125,7 @@ export default function NewRideScreen() {
             Quanto mais graus de curva por km, mais sinuosa a estrada. Reta fica perto de 0; serra passa de 250.
           </ThemedText>
         )}
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </ThemedView>
   );
 }

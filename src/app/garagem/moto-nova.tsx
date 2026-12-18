@@ -1,19 +1,12 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Button, ErrorText, Field } from '@/components/ui';
-import {
-  fipeBrands,
-  fipeModels,
-  fipeQuote,
-  fipeYears,
-  filterByText,
-  parseFipePrice,
-  type NamedCode,
-} from '@/lib/fipe';
+import { fipeBrands, fipeModels, fipeQuote, fipeYears, filterByText, parseFipePrice, type NamedCode } from '@/lib/fipe';
 import { loadGarage, saveBike } from '@/lib/garage';
 import { DEFAULT_INTERVALS } from '@/lib/maintenance';
 
@@ -140,6 +133,7 @@ export default function NewBikeScreen() {
         <ErrorText>{error}</ErrorText>
       </View>
       <FlatList
+        renderScrollComponent={(props) => <KeyboardAwareScrollView {...props} bottomOffset={24} />}
         data={filterByText(list, search)}
         keyExtractor={(i) => i.code}
         keyboardShouldPersistTaps="handled"

@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { RouteThumb } from '@/components/route-thumb';
 import { ThemedText } from '@/components/themed-text';
@@ -82,8 +83,11 @@ export default function NewEventScreen() {
 
   return (
     <ThemedView style={{ flex: 1 }}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+      <View style={{ flex: 1 }}>
+        <KeyboardAwareScrollView
+          bottomOffset={24}
+          contentContainerStyle={styles.body}
+          keyboardShouldPersistTaps="handled">
           <ThemedView type="backgroundElement" style={styles.route}>
             <RouteThumb points={route.points.map((p) => [p.latitude, p.longitude])} width={72} height={72} />
             <View style={{ flex: 1 }}>
@@ -174,8 +178,8 @@ export default function NewEventScreen() {
 
           <ErrorText>{error}</ErrorText>
           <Button label="Criar evento e convidar" onPress={submit} busy={busy} />
-        </ScrollView>
-      </KeyboardAvoidingView>
+        </KeyboardAwareScrollView>
+      </View>
     </ThemedView>
   );
 }

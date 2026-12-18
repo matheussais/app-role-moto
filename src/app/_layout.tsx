@@ -1,4 +1,5 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, router } from 'expo-router';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import * as SplashScreen from 'expo-splash-screen';
 import { Barlow_500Medium } from '@expo-google-fonts/barlow/500Medium';
 import { Barlow_600SemiBold } from '@expo-google-fonts/barlow/600SemiBold';
@@ -51,13 +52,15 @@ export default function RootLayout() {
   // Mantém a tela de abertura até as fontes carregarem (evita "pular" a fonte).
   if (!fontsLoaded) return null;
   return (
-    <ThemeProvider value={navTheme(colorScheme === 'dark')}>
-      <AuthProvider>
-        <AnimatedSplashOverlay />
-        <RootStack />
-        <UpdateBanner />
-      </AuthProvider>
-    </ThemeProvider>
+    <KeyboardProvider>
+      <ThemeProvider value={navTheme(colorScheme === 'dark')}>
+        <AuthProvider>
+          <AnimatedSplashOverlay />
+          <RootStack />
+          <UpdateBanner />
+        </AuthProvider>
+      </ThemeProvider>
+    </KeyboardProvider>
   );
 }
 

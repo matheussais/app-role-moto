@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -45,7 +46,7 @@ export default function NewMaintenanceScreen() {
 
   return (
     <ThemedView style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={styles.body}>
+      <KeyboardAwareScrollView bottomOffset={24} contentContainerStyle={styles.body}>
         <ThemedText type="smallBold">Serviço</ThemedText>
         <View style={styles.chips}>
           {(Object.keys(SERVICE_LABEL) as ServiceType[]).map((t) => {
@@ -66,7 +67,12 @@ export default function NewMaintenanceScreen() {
         </View>
 
         <ThemedText type="smallBold">Data</ThemedText>
-        <Field value={draft.date} onChangeText={(date) => set({ date })} placeholder="AAAA-MM-DD" accessibilityLabel="Data" />
+        <Field
+          value={draft.date}
+          onChangeText={(date) => set({ date })}
+          placeholder="AAAA-MM-DD"
+          accessibilityLabel="Data"
+        />
 
         <ThemedText type="smallBold">Km da moto no dia</ThemedText>
         <Field
@@ -101,7 +107,7 @@ export default function NewMaintenanceScreen() {
 
         <Button label="Salvar" busy={busy} onPress={save} />
         <ErrorText>{error}</ErrorText>
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </ThemedView>
   );
 }
@@ -109,5 +115,12 @@ export default function NewMaintenanceScreen() {
 const styles = StyleSheet.create({
   body: { padding: 16, gap: 10 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { borderWidth: 1.5, borderRadius: 99, paddingHorizontal: 12, paddingVertical: 8, minHeight: 40, justifyContent: 'center' },
+  chip: {
+    borderWidth: 1.5,
+    borderRadius: 99,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    minHeight: 40,
+    justifyContent: 'center',
+  },
 });
