@@ -60,8 +60,10 @@ export function useGroupPositions(groupId: string, memberIds: string[]) {
         if (alive && data) setPositions((data as Row[]).map(toPosition));
       });
 
+    // Nome único por tela: o mapa do grupo e o modo pilotagem assinam o mesmo grupo ao
+    // mesmo tempo, e o Supabase não deixa reaproveitar um canal já assinado.
     const channel = client
-      .channel(`group-${groupId}`)
+      .channel(`group-${groupId}-${Math.random().toString(36).slice(2, 10)}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'live_positions' }, (payload) => {
         const row = payload.new as Row;
         if (!row?.user_id || !ids.includes(row.user_id)) return;

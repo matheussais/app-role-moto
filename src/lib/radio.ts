@@ -91,7 +91,7 @@ export function useRadioClips(groupId: string, onNew?: (c: RadioClip) => void) {
         setClips(await Promise.all((data as Row[]).map(toClip)));
       });
     const channel = client
-      .channel(`radio-${groupId}`)
+      .channel(`radio-${groupId}-${Math.random().toString(36).slice(2, 10)}`)
       .on(
         'postgres_changes',
         {
