@@ -27,7 +27,24 @@ export type RainCheck = LatLng & {
   mm: number;
 };
 
-const OVERPASS = process.env.EXPO_PUBLIC_OVERPASS_URL ?? 'https://overpass-api.de/api/interpreter';
+// Servidores públicos da Overpass. Se um estiver lento ou fora, tenta o próximo.
+const OVERPASS_SERVERS = [
+  process.env.EXPO_PUBLIC_OVERPASS_URL,
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+].filter((u): u is string => !!u);
+
+/** fetch que desiste depois de `ms`, para a tela não ficar carregando para sempre. */
+async function fetchWithTimeout(url: string, init: RequestInit = {}, ms = 20_000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try {
+    return await fetch(url, { ...init, signal: ctrl.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 const OPEN_METEO = 'https://api.open-meteo.com/v1/forecast';
 
 /** Pontos da rota a cada `everyKm`, com a distância acumulada. Sempre inclui o fim. */
@@ -66,36 +83,55 @@ export async function fetchPoisAlongRoute(points: LatLng[]): Promise<Poi[]> {
   const line = samplesAlong(points, 1)
     .map((p) => `${p.latitude.toFixed(5)},${p.longitude.toFixed(5)}`)
     .join(',');
-  const query = `[out:json][timeout:25];(node[amenity=fuel](around:300,${line});node[highway=speed_camera](around:60,${line}););out body;`;
-  const res = await fetch(OVERPASS, {
-    method: 'POST',
-    body: `data=${encodeURIComponent(query)}`,
-  });
-  if (!res.ok) throw new Error('Não deu para buscar postos e radares agora.');
-  const data = (await res.json()) as {
-    elements: {
-      id: number;
-      lat: number;
-      lon: number;
-      tags?: Record<string, string>;
-    }[];
-  };
+  const query = `[out:json][timeout:20];(node[amenity=fuel](around:600,${line});node[highway=speed_camera](around:550,${line}););out body;`;
+  let data: unknown = null;
+  for (const server of OVERPASS_SERVERS) {
+    try {
+      const res = await fetchWithTimeout(server, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `data=${encodeURIComponent(query)}`,
+      });
+      if (!res.ok) continue;
+      data = await res.json();
+      break;
+    } catch {
+      // Tenta o próximo servidor.
+    }
+  }
+  if (!data) throw new Error('Não deu para buscar postos e radares agora. Tente de novo em alguns minutos.');
   const fine = samplesAlong(points, 0.2);
-  return data.elements
-    .map((e) => {
-      const radar = e.tags?.highway === 'speed_camera';
-      const max = Number(e.tags?.maxspeed);
-      return {
-        id: String(e.id),
-        kind: radar ? ('radar' as const) : ('posto' as const),
-        name: radar ? 'Radar' : (e.tags?.name ?? e.tags?.brand ?? 'Posto'),
-        maxSpeedKmh: Number.isFinite(max) && max > 0 ? max : null,
-        latitude: e.lat,
-        longitude: e.lon,
-        km: Math.round(locateOnRoute({ latitude: e.lat, longitude: e.lon }, fine).km * 10) / 10,
-      };
-    })
-    .sort((a, b) => a.km - b.km);
+  return (
+    (
+      data as {
+        elements: {
+          id: number;
+          lat: number;
+          lon: number;
+          tags?: Record<string, string>;
+        }[];
+      }
+    ).elements
+      .map((e) => {
+        const radar = e.tags?.highway === 'speed_camera';
+        const max = Number(e.tags?.maxspeed);
+        return {
+          id: String(e.id),
+          kind: radar ? ('radar' as const) : ('posto' as const),
+          name: radar ? 'Radar' : (e.tags?.name ?? e.tags?.brand ?? 'Posto'),
+          maxSpeedKmh: Number.isFinite(max) && max > 0 ? max : null,
+          latitude: e.lat,
+          longitude: e.lon,
+          ...(({ km, offRouteKm }) => ({ km: Math.round(km * 10) / 10, offRouteKm }))(
+            locateOnRoute({ latitude: e.lat, longitude: e.lon }, fine),
+          ),
+        };
+      })
+      // A busca pega um raio largo; aqui fica só o que está mesmo na beira da rota.
+      .filter((p) => p.offRouteKm <= (p.kind === 'radar' ? 0.15 : 0.4))
+      .map(({ offRouteKm: _off, ...p }) => p)
+      .sort((a, b) => a.km - b.km)
+  );
 }
 
 /**
@@ -108,7 +144,7 @@ export async function fetchRainAlongRoute(points: LatLng[], startsAt: Date, avgK
     `${OPEN_METEO}?latitude=${samples.map((s) => s.latitude.toFixed(3)).join(',')}` +
     `&longitude=${samples.map((s) => s.longitude.toFixed(3)).join(',')}` +
     `&hourly=precipitation_probability,precipitation&timezone=America%2FSao_Paulo&forecast_days=7`;
-  const res = await fetch(url);
+  const res = await fetchWithTimeout(url);
   if (!res.ok) throw new Error('Não deu para buscar a previsão do tempo.');
   const raw = await res.json();
   type Hourly = {

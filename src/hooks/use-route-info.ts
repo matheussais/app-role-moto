@@ -52,7 +52,7 @@ export function useRouteInfo(plan: RidePlan): Info {
   const [info, setInfo] = useState<Info>(() =>
     sample
       ? { ...sampleInfo(plan), loading: false, error: null, isSample: true }
-      : { pois: [], rain: [], loading: true, error: null, isSample: false },
+      : { pois: [], rain: [], loading: plan.points.length > 0, error: null, isSample: false },
   );
 
   useEffect(() => {

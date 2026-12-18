@@ -41,6 +41,11 @@ export default function OnRouteScreen() {
             Dados de exemplo. No celular, vêm do OpenStreetMap e do Open-Meteo para a rota real.
           </ThemedText>
         )}
+        {!plan.points.length && (
+          <ThemedText themeColor="textSecondary">
+            Nenhum rolê planejado. Planeje a rota na aba Grupo primeiro.
+          </ThemedText>
+        )}
         {loading && <ThemedText>Buscando o que tem no caminho…</ThemedText>}
         {error && <ThemedText style={{ color: Accent }}>{error}</ThemedText>}
 
@@ -49,7 +54,7 @@ export default function OnRouteScreen() {
         </ThemedText>
         <ThemedView type="backgroundElement" style={[styles.card, warning ? styles.warn : null]}>
           <ThemedText type="smallBold" style={warning ? { color: '#fff' } : undefined}>
-            {warning ?? 'Sem chuva prevista no caminho.'}
+            {loading ? 'Buscando a previsão…' : (warning ?? 'Sem chuva prevista no caminho.')}
           </ThemedText>
         </ThemedView>
         {rain.map((r) => (
@@ -81,7 +86,7 @@ export default function OnRouteScreen() {
         ))}
 
         <ThemedText type="smallBold" style={styles.h}>
-          Radares ({radars.length})
+          Radares ({loading ? '…' : radars.length})
         </ThemedText>
         {radars.map((p) => (
           <ThemedView key={p.id} type="backgroundElement" style={styles.row}>
@@ -98,7 +103,7 @@ export default function OnRouteScreen() {
         ))}
 
         <ThemedText type="smallBold" style={styles.h}>
-          Postos ({stations.length})
+          Postos ({loading ? '…' : stations.length})
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           Toque em um posto para marcar como ponto de encontro do grupo.
