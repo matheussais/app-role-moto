@@ -7,7 +7,7 @@ import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed/700
 import { BarlowCondensed_800ExtraBold } from '@expo-google-fonts/barlow-condensed/800ExtraBold';
 import { useFonts } from 'expo-font';
 import { useEffect } from 'react';
-import { useColorScheme } from 'react-native';
+import { ScrollView, Text, useColorScheme } from 'react-native';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { Accent, Colors, Font } from '@/constants/theme';
@@ -117,5 +117,26 @@ function RootStack() {
       <Stack.Screen name="entrar/[codigo]" options={{ title: 'Convite' }} />
       <Stack.Screen name="entrar-email" options={{ headerShown: false }} />
     </Stack>
+  );
+}
+
+/**
+ * Se alguma tela quebrar, mostra o erro em vez de fechar o app,
+ * para a pessoa poder mandar um print.
+ */
+export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Promise<void> }) {
+  return (
+    <ScrollView contentContainerStyle={{ padding: 24, paddingTop: 80, gap: 16 }}>
+      <Text style={{ fontSize: 22, fontWeight: '700' }}>Algo deu errado</Text>
+      <Text selectable style={{ fontSize: 14 }}>
+        {error.name}: {error.message}
+      </Text>
+      <Text selectable style={{ fontSize: 11, color: '#666' }}>
+        {error.stack?.split('\n').slice(0, 12).join('\n')}
+      </Text>
+      <Text onPress={() => retry()} style={{ fontSize: 18, color: '#FF6A13', fontWeight: '700' }}>
+        Tentar de novo
+      </Text>
+    </ScrollView>
   );
 }

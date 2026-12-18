@@ -1,6 +1,7 @@
 import Constants from 'expo-constants';
 import { Image, type ImageRef } from 'expo-image';
 import { AppleMaps, GoogleMaps } from 'expo-maps';
+import * as Location from 'expo-location';
 import { useEffect, useState } from 'react';
 import { Platform, StyleSheet } from 'react-native';
 
@@ -58,8 +59,27 @@ export function GroupMap(props: Props) {
   return <NativeGroupMap {...props} />;
 }
 
+/**
+ * O ponto azul do GPS só pode ser ligado com a permissão de localização dada:
+ * no Android, ligar sem ela fecha o app.
+ */
+function useLocationGranted() {
+  const [granted, setGranted] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    Location.requestForegroundPermissionsAsync()
+      .then((r) => alive && setGranted(r.status === 'granted'))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return granted;
+}
+
 function NativeGroupMap({ riders, positions, route, focusId, onSelect, meetingPoint }: Props) {
   const photos = useRiderPhotos(riders);
+  const locationGranted = useLocationGranted();
   const byId = new Map(riders.map((r) => [r.id, r]));
   const focus = positions.find((p) => p.userId === focusId) ?? positions[0] ?? route?.[0];
   const camera = focus
@@ -101,7 +121,7 @@ function NativeGroupMap({ riders, positions, route, focusId, onSelect, meetingPo
         style={styles.map}
         cameraPosition={camera}
         polylines={polylines}
-        properties={{ isMyLocationEnabled: true }}
+        properties={{ isMyLocationEnabled: locationGranted }}
         markers={[
           ...pins.filter((p) => !p.photo).map(({ photo: _p, color, ...m }) => ({ ...m, tintColor: color })),
           ...stop.map((m) => ({
@@ -128,7 +148,7 @@ function NativeGroupMap({ riders, positions, route, focusId, onSelect, meetingPo
       style={styles.map}
       cameraPosition={camera}
       polylines={polylines}
-      properties={{ isMyLocationEnabled: true }}
+      properties={{ isMyLocationEnabled: locationGranted }}
       markers={[
         ...pins.map(({ photo, color: _c, ...m }) => ({
           ...m,
