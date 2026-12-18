@@ -1,12 +1,20 @@
+import Constants from 'expo-constants';
 import { Image, type ImageRef } from 'expo-image';
 import { AppleMaps, GoogleMaps } from 'expo-maps';
 import { useEffect, useState } from 'react';
 import { Platform, StyleSheet } from 'react-native';
 
+import { SketchMap } from '@/components/group-map-sketch';
 import { Accent } from '@/constants/theme';
 import type { LivePosition, Rider } from '@/lib/types';
 
 type LatLng = { latitude: number; longitude: number };
+
+/**
+ * Sem chave do Google Maps no app.json, o Google Maps fecha o app no Android.
+ * Nesse caso usa o mapa desenhado até a chave ser configurada.
+ */
+const hasGoogleMapsKey = !!Constants.expoConfig?.android?.config?.googleMaps?.apiKey;
 
 type Props = {
   riders: Rider[];
@@ -45,7 +53,12 @@ function useRiderPhotos(riders: Rider[]) {
  * (ou um pino na cor da moto, sem foto). Apple Maps no iPhone, Google Maps no Android,
  * os dois com o ponto azul do GPS de quem está usando.
  */
-export function GroupMap({ riders, positions, route, focusId, onSelect, meetingPoint }: Props) {
+export function GroupMap(props: Props) {
+  if (Platform.OS === 'android' && !hasGoogleMapsKey) return <SketchMap {...props} />;
+  return <NativeGroupMap {...props} />;
+}
+
+function NativeGroupMap({ riders, positions, route, focusId, onSelect, meetingPoint }: Props) {
   const photos = useRiderPhotos(riders);
   const byId = new Map(riders.map((r) => [r.id, r]));
   const focus = positions.find((p) => p.userId === focusId) ?? positions[0] ?? route?.[0];
