@@ -7,6 +7,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Button, ErrorText } from '@/components/ui';
 import { Accent } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
+import { useSportChoice } from '@/lib/sport';
 
 /**
  * Aberta pelo link do e-mail de login: rotta://entrar-email?code=…
@@ -27,9 +28,23 @@ export default function EmailLinkScreen() {
     );
   }, [params.code, signedIn, finishEmailLink]);
 
+  // Já entrou: segue para a escolha da categoria (primeiro acesso) ou para o app.
+  // As telas do app são protegidas, então ir para '/' antes de escolher a categoria não faz nada.
+  const sportChoice = useSportChoice();
   useEffect(() => {
-    if (signedIn) router.replace('/');
-  }, [signedIn]);
+    if (!signedIn || !sportChoice.loaded) return;
+    router.replace(sportChoice.id ? '/' : '/categoria');
+  }, [signedIn, sportChoice.loaded, sportChoice.id]);
+
+  // Link sem código (ou que não deu em nada): não deixa a pessoa presa girando.
+  useEffect(() => {
+    if (signedIn) return;
+    const t = setTimeout(
+      () => setError((cur) => cur ?? 'Não deu para entrar com esse link. Peça outro.'),
+      params.code ? 20000 : 3000,
+    );
+    return () => clearTimeout(t);
+  }, [params.code, signedIn]);
 
   return (
     <ThemedView style={styles.body}>
