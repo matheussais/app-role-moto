@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -60,14 +60,37 @@ export default function GarageScreen() {
   const [error, setError] = useState<string | null>(null);
   const [fipeBusy, setFipeBusy] = useState(false);
 
+  const [loadError, setLoadError] = useState<string | null>(null);
+
   const reload = useCallback(() => {
     loadGarage()
-      .then(setGarage)
-      .catch(() => setError('Não deu para carregar a garagem.'));
+      .then((g) => {
+        setGarage(g);
+        setLoadError(null);
+      })
+      .catch((e) => setLoadError(e instanceof Error ? e.message : String(e)));
   }, []);
+  // Carrega ao abrir e de novo sempre que a aba volta a aparecer.
+  useEffect(reload, [reload]);
   useFocusEffect(reload);
 
-  if (!garage) return <ThemedView style={{ flex: 1 }} />;
+  if (!garage) {
+    return (
+      <ThemedView style={styles.center}>
+        {loadError ? (
+          <>
+            <ThemedText type="smallBold">Não deu para carregar a garagem.</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary" selectable>
+              {loadError}
+            </ThemedText>
+            <Button label="Tentar de novo" onPress={reload} />
+          </>
+        ) : (
+          <ActivityIndicator color={Brand.primary} />
+        )}
+      </ThemedView>
+    );
+  }
   const bike = garage.bikes.find((b) => (b.kind ?? 'moto') === sport.kind);
 
   if (!bike) {
@@ -272,6 +295,7 @@ function QuickAction({ icon, label, onPress }: { icon: IconName; label: string; 
 }
 
 const styles = StyleSheet.create({
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
   body: { padding: 16, gap: 12 },
   hero: { backgroundColor: Brand.ink, borderRadius: 24, padding: 18, paddingLeft: 24, gap: 16, overflow: 'hidden' },
   stripe: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 8 },
