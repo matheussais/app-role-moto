@@ -11,6 +11,7 @@ import { ScrollView, Text, useColorScheme } from 'react-native';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { Accent, Colors, Font } from '@/constants/theme';
+import { UpdateBanner } from '@/components/update-banner';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { useSportChoice } from '@/lib/sport';
 import { useCrashDetection } from '@/hooks/use-crash-detection';
@@ -54,6 +55,7 @@ export default function RootLayout() {
       <AuthProvider>
         <AnimatedSplashOverlay />
         <RootStack />
+        <UpdateBanner />
       </AuthProvider>
     </ThemeProvider>
   );

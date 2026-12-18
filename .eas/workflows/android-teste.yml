@@ -1,14 +1,41 @@
-# Gera o APK de teste do Rotta para Android a cada push na main.
-# Também dá para rodar na mão pelo site da Expo (Workflows > Run).
-name: APK de teste (Android)
+# A cada push na main:
+# - se só mudou código do app (JS), publica uma atualização pelo ar no canal
+#   "preview" e o app instalado se atualiza sozinho (aparece um aviso);
+# - se mudou algo nativo (pacote novo, permissão, chave do mapa…), gera um APK novo.
+# A "impressão digital" (fingerprint) do lado nativo decide qual dos dois.
+name: Atualizar o app de teste (Android)
 
 on:
   push:
     branches: ['main']
 
 jobs:
+  fingerprint:
+    name: Fingerprint
+    type: fingerprint
+    environment: preview
+  get_android_build:
+    name: Procurar APK compatível
+    needs: [fingerprint]
+    type: get-build
+    params:
+      fingerprint_hash: ${{ needs.fingerprint.outputs.android_fingerprint_hash }}
+      profile: preview
+      wait_for_in_progress: true
   build_android:
+    name: Gerar APK novo
+    needs: [get_android_build]
+    if: ${{ !needs.get_android_build.outputs.build_id }}
     type: build
     params:
       platform: android
       profile: preview
+  publish_android_update:
+    name: Publicar atualização pelo ar
+    needs: [get_android_build]
+    if: ${{ needs.get_android_build.outputs.build_id }}
+    type: update
+    environment: preview
+    params:
+      channel: preview
+      platform: android

@@ -80,3 +80,9 @@ npx eas-cli@latest build --profile development
 - [ ] Lembrete por notificação quando uma manutenção estiver perto de vencer.
 - [ ] Story do Instagram: gerar a arte 9:16 do trajeto e abrir o Stories direto. Exige um App ID do Facebook ([documentação da Meta](https://developers.facebook.com/docs/instagram-platform/sharing-to-stories)). Hoje o botão abre o menu de compartilhar do celular.
 - [ ] Economia de bateria: enviar menos quando a moto está parada e revisar os textos de permissão para a revisão das lojas.
+
+## Atualizações pelo ar (EAS Update)
+
+O workflow `.eas/workflows/android-teste.yml` roda a cada push na `main`. Se só mudou JavaScript, publica uma atualização no canal `preview` e o app instalado mostra o aviso "Nova versão pronta" (`src/components/update-banner.tsx`). Se mudou algo nativo (a impressão digital do `runtimeVersion: fingerprint` muda), gera um APK novo.
+
+Para prints no navegador com dados de exemplo, rode com `EXPO_PUBLIC_DEMO=1`.
